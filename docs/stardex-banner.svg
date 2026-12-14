@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="340" viewBox="0 0 740 340" role="img" aria-label="StarDex - Red de inspiración">
+  <defs>
+    <radialGradient id="bg" cx="0.15" cy="0" r="1.1">
+      <stop offset="0" stop-color="#2a1458"/><stop offset="0.55" stop-color="#0c0a1c"/><stop offset="1" stop-color="#070712"/>
+    </radialGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a78bfa"/><stop offset="0.6" stop-color="#e879f9"/><stop offset="1" stop-color="#fcd34d"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#86198f"/>
+    </linearGradient>
+    <style>
+      text{font-family:'Segoe UI',-apple-system,Helvetica,Arial,sans-serif}
+      .tw{animation:tw 2.4s ease-in-out infinite}
+      .tw2{animation-delay:.8s}.tw3{animation-delay:1.6s}
+      @keyframes tw{50%{opacity:.25}}
+      .c{animation:up .6s ease both}.c2{animation-delay:.25s}.c3{animation-delay:.5s}
+      @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    </style>
+  </defs>
+  <rect width="740" height="340" rx="14" fill="url(#bg)"/>
+  <g fill="#fff">
+    <circle class="tw" cx="60" cy="300" r="1.4"/><circle class="tw tw2" cx="370" cy="40" r="1.2"/><circle class="tw tw3" cx="700" cy="310" r="1.5"/>
+    <circle class="tw tw2" cx="330" cy="290" r="1"/><circle class="tw" cx="420" cy="170" r="1.1"/>
+  </g>
+  <text x="38" y="52" fill="#c4b5fd" font-size="14" font-weight="700" letter-spacing="2.6">RED DE INSPIRACIÓN</text>
+  <text x="36" y="112" font-size="54" font-weight="800"><tspan fill="url(#acc)">Star</tspan><tspan fill="#fff">Dex</tspan></text>
+  <rect x="38" y="130" width="96" height="5" rx="2.5" fill="url(#acc)"/>
+  <text fill="#d4d4e8" font-size="17">
+    <tspan x="38" y="172">Sigue a cantantes, actores, deportistas,</tspan>
+    <tspan x="38" y="197">escritores, científicos y talento nuevo.</tspan>
+  </text>
+  <g font-size="13.5" font-weight="700" text-anchor="middle">
+    <rect x="37" y="262" width="84" height="32" rx="16" fill="#111827" stroke="#374151"/><text x="79" y="283" fill="#f3f4f6">Next.js</text>
+    <rect x="129" y="262" width="96" height="32" rx="16" fill="#0c2a3a" stroke="#1d5a7a"/><text x="177" y="283" fill="#7dd3fc">Tailwind</text>
+    <rect x="233" y="262" width="96" height="32" rx="16" fill="#0f2e22" stroke="#1f6b4d"/><text x="281" y="283" fill="#6ee7b7">Supabase</text>
+  </g>
+  <!-- tarjetas -->
+  <g class="c">
+    <rect x="452" y="70" width="120" height="150" rx="14" fill="url(#card)" stroke="#a78bfa55"/>
+    <g fill="#fff"><rect x="516" y="98" width="5" height="36" rx="2"/><path d="M519 98 l22 -6 v10 l-22 6z"/><ellipse cx="510" cy="135" rx="10" ry="7.5"/></g>
+    <rect x="470" y="180" width="70" height="7" rx="3.5" fill="#fff"/><rect x="470" y="195" width="50" height="5" rx="2.5" fill="#ffffff88"/>
+  </g>
+  <g class="c c2">
+    <rect x="584" y="46" width="120" height="150" rx="14" fill="#0f766e" stroke="#5eead455"/>
+    <g><circle cx="644" cy="100" r="20" fill="#fff"/><polygon points="644,91 652,97 649,106 639,106 636,97" fill="#0f766e"/><path d="M644 80v11M624 96l12 1M664 96l-12 1M632 116l7-10M656 116l-7-10" stroke="#0f766e" stroke-width="2"/></g>
+    <rect x="602" y="156" width="64" height="7" rx="3.5" fill="#fff"/><rect x="602" y="171" width="44" height="5" rx="2.5" fill="#ffffff88"/>
+  </g>
+  <g class="c c3">
+    <rect x="518" y="168" width="120" height="150" rx="14" fill="#1e3a8a" stroke="#93c5fd55"/>
+    <g fill="none" stroke="#fff" stroke-width="2.5"><ellipse cx="578" cy="228" rx="24" ry="9"/><ellipse cx="578" cy="228" rx="24" ry="9" transform="rotate(60 578 228)"/><ellipse cx="578" cy="228" rx="24" ry="9" transform="rotate(-60 578 228)"/></g><circle cx="578" cy="228" r="4" fill="#fff"/>
+    <rect x="536" y="278" width="74" height="7" rx="3.5" fill="#fff"/><rect x="536" y="293" width="48" height="5" rx="2.5" fill="#ffffff88"/>
+    <rect x="566" y="180" width="62" height="22" rx="11" fill="#c026d3"/><text x="597" y="195" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">+ Seguir</text>
+  </g>
+</svg>
