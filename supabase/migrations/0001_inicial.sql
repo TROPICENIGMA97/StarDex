@@ -95,3 +95,4 @@ as $$
 $$;
 
 revoke execute on function public.registrar_visita from public, anon, authenticated;
+grant execute on function public.registrar_visita to service_role;
