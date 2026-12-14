@@ -1,0 +1,120 @@
+import { describe, expect, it, vi } from "vitest";
+import * as wikipedia from "../src/conectores/wikipedia";
+import * as deezer from "../src/conectores/deezer";
+import type { Fetcher } from "../src/conectores/tipos";
+
+function fetchFalso(respuestas: Record<string, { status?: number; body: unknown }>) {
+  return vi.fn(async (url: string) => {
+    const clave = Object.keys(respuestas).find((k) => url.includes(k));
+    if (!clave) throw new Error(`URL inesperada: ${url}`);
+    const r = respuestas[clave];
+    return new Response(JSON.stringify(r.body), { status: r.status ?? 200 });
+  }) as unknown as Fetcher & ReturnType<typeof vi.fn>;
+}
+
+describe("Wikipedia", () => {
+  it("busca y adapta resultados", async () => {
+    const fetcher = fetchFalso({
+      "search/page": {
+        body: {
+          pages: [
+            { key: "Frida_Kahlo", title: "Frida Kahlo", description: "pintora mexicana", thumbnail: { url: "//upload.wikimedia.org/f.jpg" } },
+            { key: "Kahlo", title: "Kahlo", description: null, thumbnail: null },
+          ],
+        },
+      },
+    });
+    const r = await wikipedia.buscar("frida", { fetcher });
+    expect(r[0]).toEqual({ slug: "Frida_Kahlo", nombre: "Frida Kahlo", descripcion: "pintora mexicana", foto: "https://upload.wikimedia.org/f.jpg" });
+    expect(r[1].foto).toBeUndefined();
+    expect(fetcher.mock.calls[0][0]).toContain("q=frida");
+  });
+
+  it("no busca con texto vacío", async () => {
+    const fetcher = fetchFalso({});
+    expect(await wikipedia.buscar("   ", { fetcher })).toEqual([]);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("obtiene el perfil con foto original", async () => {
+    const fetcher = fetchFalso({
+      "page/summary/Lionel_Messi": {
+        body: {
+          type: "standard",
+          title: "Lionel Messi",
+          titles: { canonical: "Lionel_Messi" },
+          description: "futbolista argentino",
+          extract: "Lionel Andrés Messi es un futbolista…",
+          thumbnail: { source: "https://upload.wikimedia.org/t.jpg" },
+          originalimage: { source: "https://upload.wikimedia.org/o.jpg" },
+          content_urls: { desktop: { page: "https://es.wikipedia.org/wiki/Lionel_Messi" } },
+        },
+      },
+    });
+    const p = await wikipedia.obtenerPerfil("Lionel_Messi", { fetcher });
+    expect(p?.foto).toBe("https://upload.wikimedia.org/o.jpg");
+    expect(p?.fuente).toBe("Wikipedia");
+  });
+
+  it("devuelve null en desambiguación o 404", async () => {
+    const desamb = fetchFalso({ summary: { body: { type: "disambiguation", title: "X", extract: "", content_urls: { desktop: { page: "" } } } } });
+    expect(await wikipedia.obtenerPerfil("X", { fetcher: desamb })).toBeNull();
+    const noExiste = fetchFalso({ summary: { status: 404, body: {} } });
+    expect(await wikipedia.obtenerPerfil("Nadie", { fetcher: noExiste })).toBeNull();
+  });
+
+  it("lanza error si Wikipedia falla", async () => {
+    const caido = fetchFalso({ summary: { status: 503, body: {} } });
+    await expect(wikipedia.obtenerPerfil("X", { fetcher: caido })).rejects.toThrow("Wikipedia respondió 503");
+  });
+});
+
+describe("Deezer", () => {
+  it("normaliza acentos y mayúsculas", () => {
+    expect(deezer.normalizar("Beyoncé")).toBe("beyonce");
+    expect(deezer.normalizar("  AC/DC ")).toBe("ac dc");
+  });
+
+  it("solo acepta al artista con el mismo nombre", async () => {
+    const fetcher = fetchFalso({
+      "search/artist": {
+        body: {
+          data: [
+            { id: 1, name: "Shakira Tribute Band", nb_fan: 10, link: "l1" },
+            { id: 2, name: "Shakira", nb_fan: 1000, link: "l2", picture_xl: "foto.jpg" },
+          ],
+        },
+      },
+    });
+    const a = await deezer.buscarArtista("Shakira (cantante)", { fetcher });
+    expect(a).toEqual({ id: 2, nombre: "Shakira", foto: "foto.jpg", fans: 1000, link: "l2" });
+    expect(fetcher.mock.calls[0][0]).toContain("q=Shakira&");
+  });
+
+  it("devuelve null si no es músico", async () => {
+    const fetcher = fetchFalso({ "search/artist": { body: { data: [{ id: 9, name: "Messi Band", nb_fan: 1, link: "" }] } } });
+    expect(await deezer.obtenerArtistaMusical("Lionel Messi", { fetcher })).toBeNull();
+  });
+
+  it("trae las canciones con preview y descarta las que no tienen", async () => {
+    const fetcher = fetchFalso({
+      "search/artist": { body: { data: [{ id: 5, name: "Natalia Lafourcade", nb_fan: 50, link: "l" }] } },
+      "/artist/5/top": {
+        body: {
+          data: [
+            { id: 11, title: "Hasta la Raíz", preview: "https://cdnt-preview.dzcdn.net/a.mp3", duration: 210, link: "t1", album: { title: "Hasta la Raíz", cover_medium: "c.jpg" } },
+            { id: 12, title: "Sin preview", preview: "", duration: 100, link: "t2" },
+          ],
+        },
+      },
+    });
+    const a = await deezer.obtenerArtistaMusical("Natalia Lafourcade", { fetcher });
+    expect(a?.canciones).toHaveLength(1);
+    expect(a?.canciones[0]).toMatchObject({ titulo: "Hasta la Raíz", portada: "c.jpg", duracion: 210 });
+  });
+
+  it("trata el error de Deezer en el cuerpo como fallo", async () => {
+    const fetcher = fetchFalso({ "search/artist": { body: { error: { message: "Quota" } } } });
+    await expect(deezer.buscarArtista("X", { fetcher })).rejects.toThrow("Deezer");
+  });
+});
