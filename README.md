@@ -12,20 +12,24 @@
 ![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)
 
-## Estado: fase 1 ✅
+## Estado: fase 1 ✅ + rediseño
 
-- 🔎 **Búsqueda** de cualquier persona (Wikipedia).
-- 🪪 **Perfil de la estrella** con foto, descripción, categoría detectada y biografía con su fuente.
-- 🎵 **Música**: si la estrella es artista, sus 5 canciones más escuchadas con el **fragmento oficial de 30 s** de Deezer.
-- 🔥 **Lo más visto**: cada visita se registra y el inicio muestra las estrellas más populares.
+- ✨ **Constelación interactiva** en el inicio: una estrella por área; al pasar el cursor se ilumina y muestra quién es.
+- 🔎 **Buscador con sugerencias en vivo** (Wikipedia), navegable con flechas, Enter y Esc.
+- 🧭 **Explorar por área**: música, cine, deporte, literatura, ciencia, tecnología y arte.
+- 🪪 **Perfil** con pestañas (Música / Biografía), categoría detectada y fuente citada.
+- 🎵 **Reproductor** con los fragmentos oficiales de 30 s de Deezer, ecualizador animado y barra para adelantar.
+- ⭐ **Seguir** estrellas y verlas en **Mis estrellas**; botón para compartir el perfil.
+- 🔥 **Lo más visto**: cada visita se registra en Supabase.
 - 🔐 **Login** con Google o enlace por correo (Supabase Auth).
+- ♿ Navegación con teclado, foco visible, respeta "reducir movimiento" y se adapta a celular.
 
 ### Próximas fases
 
 | Fase | Qué agrega |
 |---|---|
 | 2 | Línea de tiempo, tráilers (TMDB) y mejores jugadas (YouTube) |
-| 3 | Seguir estrellas, feed de novedades, reacciones y comentarios |
+| 3 | Seguidos sincronizados en Supabase, feed de novedades, reacciones y comentarios |
 | 4 | Deporte (TheSportsDB), ciencia (OpenAlex), tecnología (GitHub), literatura (Open Library) |
 | 5 | Juego "¿Quién es?", **Estrellas en ascenso**, "Postúlate", resúmenes con IA y notificaciones |
 
