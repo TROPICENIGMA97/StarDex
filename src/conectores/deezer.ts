@@ -78,3 +78,18 @@ export async function obtenerArtistaMusical(
   const canciones = await topCanciones(artista.id, opciones);
   return { ...artista, canciones };
 }
+
+/** Artista por su ID exacto de Deezer (el que guarda Wikidata), con sus canciones. */
+export async function obtenerArtistaPorId(
+  id: string | number,
+  opciones: { fetcher?: Fetcher } = {},
+): Promise<ArtistaMusical | null> {
+  const fetcher = opciones.fetcher ?? (fetch as Fetcher);
+  if (!/^\d+$/.test(String(id))) return null;
+  const a = await pedir<{ id: number; name: string; picture_xl?: string; picture_big?: string; nb_fan: number; link: string }>(
+    `/artist/${id}`,
+    fetcher,
+  );
+  const canciones = await topCanciones(a.id, opciones);
+  return { id: a.id, nombre: a.name, foto: a.picture_xl ?? a.picture_big, fans: a.nb_fan, link: a.link, canciones };
+}

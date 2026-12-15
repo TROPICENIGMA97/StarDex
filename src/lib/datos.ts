@@ -1,6 +1,8 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import * as deezer from "@/conectores/deezer";
+import * as thesportsdb from "@/conectores/thesportsdb";
+import * as wikidata from "@/conectores/wikidata";
 import * as wikipedia from "@/conectores/wikipedia";
 import { clienteAdmin } from "@/lib/supabase/servidor";
 import type { Categoria } from "@/lib/categorias";
@@ -19,13 +21,34 @@ export async function perfilEstrella(slug: string) {
   return wikipedia.obtenerPerfil(slug);
 }
 
-export async function musicaDe(nombre: string) {
+/** Música de Deezer: por el ID exacto que guarda Wikidata o, si no lo hay, por nombre. */
+export async function musicaDe(nombre: string, deezerId?: string) {
   "use cache";
   cacheLife("days");
   try {
-    return await deezer.obtenerArtistaMusical(nombre);
+    return deezerId ? await deezer.obtenerArtistaPorId(deezerId) : await deezer.obtenerArtistaMusical(nombre);
   } catch {
     return null; // Si Deezer falla, el perfil se muestra sin música
+  }
+}
+
+export async function datosWikidata(qid: string) {
+  "use cache";
+  cacheLife("days");
+  try {
+    return await wikidata.obtenerDatos(qid);
+  } catch {
+    return null; // Sin Wikidata el perfil se muestra igual, solo sin la ficha de datos
+  }
+}
+
+export async function deportista(nombre: string, nacimiento?: string) {
+  "use cache";
+  cacheLife("days");
+  try {
+    return await thesportsdb.buscarDeportista(nombre, { nacimiento });
+  } catch {
+    return null; // La llave gratuita tiene un límite por minuto; si se agota, no se muestra la trayectoria
   }
 }
 

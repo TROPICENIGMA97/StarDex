@@ -15,7 +15,7 @@ export default function Pestanas({ pestanas }: { pestanas: { titulo: string; con
 
   return (
     <div>
-      <div role="tablist" aria-label="Secciones del perfil" onKeyDown={teclas} className="flex gap-6 border-b border-borde">
+      <div role="tablist" aria-label="Secciones del perfil" onKeyDown={teclas} className="-mx-4 flex gap-6 overflow-x-auto border-b border-borde px-4 sm:mx-0 sm:px-0">
         {pestanas.map((p, i) => (
           <button
             key={p.titulo}
@@ -25,7 +25,7 @@ export default function Pestanas({ pestanas }: { pestanas: { titulo: string; con
             aria-controls={`${id}-panel-${i}`}
             tabIndex={i === activa ? 0 : -1}
             onClick={() => setActiva(i)}
-            className={`-mb-px border-b-2 pb-3 text-lg font-semibold transition-colors ${
+            className={`-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 text-lg font-semibold transition-colors ${
               i === activa ? "border-cometa text-marfil" : "border-transparent text-estelar hover:text-marfil"
             }`}
           >

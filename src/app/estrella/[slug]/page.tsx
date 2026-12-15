@@ -8,7 +8,9 @@ import Foto3D from "@/components/Foto3D";
 import Pestanas from "@/components/Pestanas";
 import ReproductorCanciones from "@/components/ReproductorCanciones";
 import { CATEGORIAS, inferirCategoria, mostrarMusica, puedeTenerMusica } from "@/lib/categorias";
-import { musicaDe, perfilEstrella, registrarVisita } from "@/lib/datos";
+import { edad, formatearFecha, type DatosWikidata } from "@/conectores/wikidata";
+import type { Deportista } from "@/conectores/thesportsdb";
+import { datosWikidata, deportista, musicaDe, perfilEstrella, registrarVisita } from "@/lib/datos";
 
 type Params = PageProps<"/estrella/[slug]">["params"];
 
@@ -25,15 +27,28 @@ async function Perfil({ params }: { params: Params }) {
   const perfil = await perfilEstrella(slug).catch(() => null);
   if (!perfil) notFound();
 
-  // La descripción de Wikipedia manda; Deezer solo se consulta si la persona puede tener discografía.
+  // Wikidata dice quién es exactamente esta persona (fechas, equipos, premios y su ID en Deezer).
+  const datos = perfil.qid ? await datosWikidata(perfil.qid) : null;
+
+  // La descripción de Wikipedia manda. Si Wikidata trae el ID de Deezer, esa música es suya sin duda;
+  // si no, se busca por nombre solo donde es normal tener discografía.
   const base = inferirCategoria(perfil.descripcion, false);
-  const encontrada = puedeTenerMusica(base) ? await musicaDe(perfil.nombre) : null;
-  const musica = encontrada && mostrarMusica(base, encontrada.fans) ? encontrada : null;
+  const nacimiento = datos?.nacimiento?.precision === 11 ? datos.nacimiento.iso : undefined;
+  const [encontrada, atleta] = await Promise.all([
+    datos?.ids.deezer
+      ? musicaDe(perfil.nombre, datos.ids.deezer)
+      : puedeTenerMusica(base)
+        ? musicaDe(perfil.nombre)
+        : null,
+    base === "deporte" ? deportista(perfil.nombre, nacimiento) : null,
+  ]);
+  const musica = encontrada && (datos?.ids.deezer || mostrarMusica(base, encontrada.fans)) ? encontrada : null;
   const categoria = inferirCategoria(perfil.descripcion, Boolean(musica?.canciones.length));
   const info = CATEGORIAS[categoria];
 
-  // Contar visitas pasa en cada petición: se marca como dinámico antes de usar after()
+  // Contar visitas pasa en cada petición: se marca como dinámico antes de usar after() y la fecha de hoy
   await connection();
+  const hoy = new Date();
   // Cuenta la visita después de responder, sin hacer esperar al usuario
   after(() =>
     registrarVisita({
@@ -67,6 +82,9 @@ async function Perfil({ params }: { params: Params }) {
   );
 
   const pestanas = [{ titulo: "Biografía", contenido: biografia }];
+  const trayectoria = atleta?.bio || (datos?.equipos.length ?? 0) > 0 ? <Trayectoria atleta={atleta} datos={datos} /> : null;
+  if (trayectoria) pestanas.unshift({ titulo: "Trayectoria", contenido: trayectoria });
+  if (datos && datos.premios.length > 0) pestanas.push({ titulo: "Premios", contenido: <Premios datos={datos} /> });
   if (musica && musica.canciones.length > 0) {
     pestanas.unshift({
       titulo: "Música",
@@ -109,10 +127,134 @@ async function Perfil({ params }: { params: Params }) {
         </div>
       </header>
 
+      {datos && <FichaDatos datos={datos} atleta={atleta} hoy={hoy} />}
+
       <div className="mt-14">
         <Pestanas pestanas={pestanas} />
       </div>
     </article>
+  );
+}
+
+/** Datos clave de Wikidata (y de TheSportsDB para deportistas). */
+function FichaDatos({ datos, atleta, hoy }: { datos: DatosWikidata; atleta: Deportista | null; hoy: Date }) {
+  const filas: [string, string][] = [];
+  if (datos.nacimiento) {
+    const anios = !datos.fallecimiento ? edad(datos.nacimiento, hoy) : undefined;
+    const lugar = datos.lugarNacimiento ? `, ${datos.lugarNacimiento}` : "";
+    filas.push(["Nació", `${formatearFecha(datos.nacimiento)}${lugar}${anios !== undefined ? ` (${anios} años)` : ""}`]);
+  }
+  if (datos.fallecimiento) {
+    const anios = datos.nacimiento ? edad(datos.nacimiento, new Date(datos.fallecimiento.iso)) : undefined;
+    filas.push(["Murió", `${formatearFecha(datos.fallecimiento)}${anios !== undefined ? ` (a los ${anios} años)` : ""}`]);
+  }
+  if (datos.nacionalidades.length) filas.push(["Nacionalidad", datos.nacionalidades.slice(0, 3).join(", ")]);
+  if (datos.ocupaciones.length) filas.push(["Ocupación", datos.ocupaciones.slice(0, 4).join(", ")]);
+  if (atleta?.deporte) filas.push(["Deporte", atleta.deporte]);
+  // Wikidata da la posición en español; TheSportsDB solo en inglés.
+  const posicion = datos.posiciones[0] ?? atleta?.posicion;
+  if (posicion) filas.push(["Posición", posicion]);
+  if (atleta?.equipo) filas.push(["Equipo actual", atleta.equipo]);
+  if (datos.estatura) filas.push(["Estatura", `${datos.estatura.toFixed(2)} m`]);
+  if (filas.length === 0) return null;
+
+  return (
+    <section aria-label="Datos clave" className="mt-12 rounded-3xl border border-borde bg-tinta/50 p-6 sm:p-8">
+      <dl className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+        {filas.map(([etiqueta, valor]) => (
+          <div key={etiqueta}>
+            <dt className="text-sm text-estelar">{etiqueta}</dt>
+            <dd className="mt-1 font-medium first-letter:uppercase">{valor}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-6 text-xs text-estelar">
+        Datos de{" "}
+        <a href={`https://www.wikidata.org/wiki/${datos.qid}`} target="_blank" rel="noopener noreferrer" className="underline decoration-borde underline-offset-4 hover:text-marfil">
+          Wikidata
+        </a>
+        {atleta && (
+          <>
+            {" "}y{" "}
+            <a href={atleta.enlace} target="_blank" rel="noopener noreferrer" className="underline decoration-borde underline-offset-4 hover:text-marfil">
+              TheSportsDB
+            </a>
+          </>
+        )}
+        .
+      </p>
+    </section>
+  );
+}
+
+/** Equipos por año (Wikidata) y biografía deportiva larga (TheSportsDB). */
+function Trayectoria({ atleta, datos }: { atleta: Deportista | null; datos: DatosWikidata | null }) {
+  const equipos = datos?.equipos ?? [];
+  const parrafos = atleta?.bio?.split(/\n+/).filter(Boolean) ?? [];
+  return (
+    <div className="grid max-w-5xl gap-12 lg:grid-cols-[1fr_18rem]">
+      {parrafos.length > 0 && (
+        <div>
+          {atleta?.idiomaBio === "en" && <p className="mb-4 text-sm text-cometa">Esta biografía solo está disponible en inglés.</p>}
+          {parrafos.map((p, i) => (
+            <p key={i} className={i === 0 ? "text-xl leading-relaxed text-marfil" : "mt-5 leading-relaxed text-marfil/80"}>
+              {p}
+            </p>
+          ))}
+          <p className="mt-8 text-sm text-estelar">
+            Texto de{" "}
+            <a href={atleta?.enlace} target="_blank" rel="noopener noreferrer" className="underline decoration-borde underline-offset-4 hover:text-marfil">
+              TheSportsDB
+            </a>
+            .
+          </p>
+        </div>
+      )}
+      {equipos.length > 0 && (
+        <div>
+          <h2 className="font-semibold">Equipos</h2>
+          <ol className="mt-4 space-y-3 border-l border-borde pl-5">
+            {equipos.map((e, i) => (
+              <li key={`${e.nombre}-${i}`} className="relative">
+                <span className="absolute -left-[1.6rem] top-1.5 size-2.5 rounded-full bg-cometa" aria-hidden />
+                <p className="font-medium">{e.nombre}</p>
+                {(e.desde || e.hasta) && (
+                  <p className="text-sm tabular-nums text-estelar">
+                    {e.desde ?? "?"}–{e.hasta ?? "hoy"}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Premios({ datos }: { datos: DatosWikidata }) {
+  const resto = datos.premiosTotal - datos.premios.length;
+  return (
+    <div className="max-w-2xl">
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {datos.premios.map((p) => (
+          <li key={p} className="flex items-start gap-3 rounded-2xl border border-borde bg-tinta/50 p-4">
+            <svg viewBox="0 0 20 20" className="mt-0.5 size-5 shrink-0 text-cometa" aria-hidden>
+              <path d="M10 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L10 14.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" fill="currentColor" />
+            </svg>
+            <span className="first-letter:uppercase">{p}</span>
+          </li>
+        ))}
+      </ul>
+      {resto > 0 && <p className="mt-4 text-estelar">Y {resto} reconocimientos más.</p>}
+      <p className="mt-8 text-sm text-estelar">
+        Lista de{" "}
+        <a href={`https://www.wikidata.org/wiki/${datos.qid}#P166`} target="_blank" rel="noopener noreferrer" className="underline decoration-borde underline-offset-4 hover:text-marfil">
+          Wikidata
+        </a>
+        .
+      </p>
+    </div>
   );
 }
 

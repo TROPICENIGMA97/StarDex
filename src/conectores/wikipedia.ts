@@ -85,6 +85,7 @@ export async function obtenerPerfil(
   const p = (await res.json()) as {
     type: string;
     title: string;
+    wikibase_item?: string;
     titles?: { canonical: string };
     description?: string;
     extract: string;
@@ -101,6 +102,7 @@ export async function obtenerPerfil(
     bio: p.extract,
     foto: fotoNitida(p.thumbnail?.source, p.originalimage),
     urlFuente: p.content_urls.desktop.page,
+    qid: p.wikibase_item,
     fuente: "Wikipedia",
   };
 }

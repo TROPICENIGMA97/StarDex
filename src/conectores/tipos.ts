@@ -17,6 +17,8 @@ export interface PerfilEstrella {
   foto?: string;
   urlFuente: string;
   fuente: "Wikipedia";
+  /** ID de Wikidata (Q…): une a la persona con sus perfiles en otras fuentes */
+  qid?: string;
 }
 
 export interface Cancion {
