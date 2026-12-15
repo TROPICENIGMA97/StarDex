@@ -229,7 +229,7 @@ function Trayectoria({ atleta, datos }: { atleta: Deportista | null; datos: Dato
             {equipos.map((e, i) => (
               <li key={`${e.nombre}-${i}`} className="relative">
                 <span className="absolute -left-[1.6rem] top-1.5 size-2.5 rounded-full bg-cometa" aria-hidden />
-                <p className="font-medium">{e.nombre}</p>
+                <p className="font-medium first-letter:uppercase">{e.nombre}</p>
                 {e.periodo && <p className="text-sm tabular-nums text-estelar">{e.periodo}</p>}
               </li>
             ))}
