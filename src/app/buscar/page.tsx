@@ -51,8 +51,8 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
         <p className="text-lg text-estelar">No hay nadie con ese nombre. Revisa la ortografía o usa el nombre completo.</p>
       )}
       <Cuadricula>
-        {resultados.map((r) => (
-          <TarjetaEstrella key={r.slug} {...r} />
+        {resultados.map((r, i) => (
+          <TarjetaEstrella key={r.slug} {...r} prioridad={i < 4} />
         ))}
       </Cuadricula>
     </>

@@ -43,6 +43,7 @@ async function Area({ params }: { params: Params }) {
               descripcion={p?.descripcion}
               foto={p?.foto}
               color={info.color}
+              prioridad={i < 4}
             />
           ))}
         </Cuadricula>

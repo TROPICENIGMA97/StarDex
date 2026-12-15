@@ -9,6 +9,7 @@ export default function TarjetaEstrella({
   foto,
   color,
   nota,
+  prioridad = false,
 }: {
   slug: string;
   nombre: string;
@@ -16,13 +17,15 @@ export default function TarjetaEstrella({
   foto?: string | null;
   color?: string;
   nota?: string;
+  /** Las primeras tarjetas de la página cargan su foto de inmediato. */
+  prioridad?: boolean;
 }) {
   return (
     <Link href={`/estrella/${encodeURIComponent(slug)}`} className="group block rounded-2xl outline-none">
       <Foto3D className="aspect-[4/5] rounded-2xl bg-tinta" color={color}>
         <div className="absolute inset-0 overflow-hidden rounded-2xl">
           {foto ? (
-            <Image src={foto} alt="" fill sizes="(max-width: 640px) 50vw, 240px" className="object-cover" />
+            <Image src={foto} alt="" fill sizes="(max-width: 640px) 50vw, 240px" className="object-cover" loading={prioridad ? "eager" : "lazy"} />
           ) : (
             <span className="grid size-full place-items-center text-6xl font-bold text-borde">{nombre.charAt(0)}</span>
           )}

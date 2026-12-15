@@ -24,9 +24,9 @@ export default function ListaSeguidos() {
         Sigues a {lista.length} {lista.length === 1 ? "persona" : "personas"}.
       </p>
       <Cuadricula>
-        {lista.map((s) => (
+        {lista.map((s, i) => (
           <div key={s.slug} className="relative">
-            <TarjetaEstrella {...s} />
+            <TarjetaEstrella {...s} prioridad={i < 4} />
             <button
               onClick={() => alternar(s)}
               aria-label={`Dejar de seguir a ${s.nombre}`}
