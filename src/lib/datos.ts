@@ -97,13 +97,13 @@ export async function registrarVisita(e: {
 }
 
 /** Escenas oficiales de las películas de un actor (TMDB). Sin TMDB_TOKEN no se muestra nada. */
-export async function escenasDe(tmdbId: string) {
+export async function escenasDe(tmdbId: string, actor?: string) {
   "use cache";
   cacheLife("days");
   const token = process.env.TMDB_TOKEN;
   if (!token) return [];
   try {
-    return await tmdb.escenasDeActor(tmdbId, { token });
+    return await tmdb.escenasDeActor(tmdbId, { token, actor });
   } catch {
     return [];
   }

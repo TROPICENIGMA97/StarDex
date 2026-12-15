@@ -12,7 +12,7 @@ function fetchFalso(respuestas: [string, unknown, number?][]) {
 }
 
 describe("TMDB", () => {
-  it("prefiere escenas oficiales en español y descarta videos no oficiales", () => {
+  it("sin saber el personaje prefiere el tráiler oficial en español y descarta videos no oficiales", () => {
     const v = tmdb.mejorVideo([
       { key: "fan", name: "Fan edit", site: "YouTube", type: "Clip", official: false, iso_639_1: "es" },
       { key: "tr", name: "Tráiler", site: "YouTube", type: "Trailer", official: true, iso_639_1: "es" },
@@ -20,7 +20,18 @@ describe("TMDB", () => {
       { key: "es", name: "Escena", site: "YouTube", type: "Clip", official: true, iso_639_1: "es" },
       { key: "vim", name: "Vimeo", site: "Vimeo", type: "Clip", official: true, iso_639_1: "es" },
     ]);
-    expect(v?.key).toBe("es");
+    expect(v?.key).toBe("tr");
+  });
+
+  it("prefiere la escena que nombra a su personaje; si no hay, el tráiler", () => {
+    const videos = [
+      { key: "otra", name: "Official Clip Nuns", site: "YouTube", type: "Clip", official: true, iso_639_1: "en" },
+      { key: "tr", name: "Tráiler oficial", site: "YouTube", type: "Trailer", official: true, iso_639_1: "es" },
+      { key: "suya", name: "Clip: Santanico dances", site: "YouTube", type: "Clip", official: true, iso_639_1: "en" },
+    ];
+    expect(tmdb.mejorVideo(videos, tmdb.palabrasClave("Salma Hayek", "Santanico Pandemonium"))?.key).toBe("suya");
+    expect(tmdb.mejorVideo(videos, tmdb.palabrasClave("Salma Hayek", "Sonia Kincaid"))?.key).toBe("tr");
+    expect(tmdb.palabrasClave("Salma Hayek", "The Voice (voice)")).toEqual(["hayek"]);
   });
 
   it("toma las películas más vistas del actor y un video por película", async () => {

@@ -1,3 +1,4 @@
+import { normalizar } from "./deezer";
 import { ErrorConector, type Fetcher } from "./tipos";
 
 // TMDB (The Movie Database): películas de un actor y sus videos oficiales en YouTube
@@ -45,10 +46,25 @@ async function pedir<T>(ruta: string, token: string, fetcher: Fetcher): Promise<
   return (await res.json()) as T;
 }
 
-/** El mejor video oficial de YouTube de una película: escena en español, escena en inglés, tráiler… */
-export function mejorVideo(videos: Video[]): Video | undefined {
+// Palabras que no identifican a nadie: "The Doctor" no debe coincidir con cualquier "the".
+const COMUNES = new Set(["the", "el", "la", "los", "las", "de", "del", "and", "y", "voice", "voz", "self", "himself", "herself", "mr", "mrs", "dr"]);
+
+/** Palabras que nombran a la persona en un video: su apellido y el nombre de su personaje. */
+export function palabrasClave(actor?: string, personaje?: string) {
+  const palabras = [...normalizar(personaje ?? "").split(" "), normalizar(actor ?? "").split(" ").pop() ?? ""];
+  return palabras.filter((p) => p.length >= 3 && !COMUNES.has(p));
+}
+
+/**
+ * El mejor video oficial de YouTube de una película, para que la persona salga en él:
+ * 1. una escena cuyo título la nombra (o a su personaje), 2. el tráiler, 3. cualquier otra escena.
+ * Entre iguales, primero en español.
+ */
+export function mejorVideo(videos: Video[], claves: string[] = []): Video | undefined {
   const validos = videos.filter((v) => v.site === "YouTube" && v.official && TIPOS[v.type]);
-  const puntaje = (v: Video) => ORDEN.indexOf(v.type) * 10 + (v.iso_639_1 === "es" ? 0 : 1);
+  const nombra = (v: Video) => claves.length > 0 && normalizar(v.name).split(" ").some((p) => claves.includes(p));
+  const nivel = (v: Video) => (v.type === "Clip" && nombra(v) ? 0 : v.type === "Trailer" ? 1 : 2 + ORDEN.indexOf(v.type));
+  const puntaje = (v: Video) => nivel(v) * 10 + (v.iso_639_1 === "es" ? 0 : 1);
   return validos.sort((a, b) => puntaje(a) - puntaje(b))[0];
 }
 
@@ -58,7 +74,7 @@ export function mejorVideo(videos: Video[]): Video | undefined {
  */
 export async function escenasDeActor(
   tmdbId: string,
-  { token, limite = 6, fetcher = fetch as Fetcher }: { token: string; limite?: number; fetcher?: Fetcher },
+  { token, actor, limite = 6, fetcher = fetch as Fetcher }: { token: string; actor?: string; limite?: number; fetcher?: Fetcher },
 ): Promise<Escena[]> {
   if (!/^\d+$/.test(tmdbId)) return [];
   const creditos = await pedir<{ cast: Pelicula[] }>(`/person/${tmdbId}/movie_credits?language=es-MX`, token, fetcher);
@@ -77,7 +93,7 @@ export async function escenasDeActor(
       token,
       fetcher,
     );
-    const v = mejorVideo(results);
+    const v = mejorVideo(results, palabrasClave(actor, p.character));
     if (!v) continue;
     escenas.push({
       youtube: v.key,

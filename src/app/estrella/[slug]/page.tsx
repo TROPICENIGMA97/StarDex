@@ -44,7 +44,7 @@ async function Perfil({ params }: { params: Params }) {
         : null,
     base === "deporte" ? deportista(perfil.nombre, nacimiento) : null,
     // Escenas solo para gente de cine, por su ID exacto de TMDB; jugadas solo para deportistas.
-    base === "cine" && datos?.ids.tmdb ? escenasDe(datos.ids.tmdb) : [],
+    base === "cine" && datos?.ids.tmdb ? escenasDe(datos.ids.tmdb, perfil.nombre) : [],
     base === "deporte" ? jugadasDe(perfil.nombre) : [],
   ]);
   const musica = encontrada && (datos?.ids.deezer || mostrarMusica(base, encontrada.fans)) ? encontrada : null;
