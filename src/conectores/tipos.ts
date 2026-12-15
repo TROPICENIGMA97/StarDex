@@ -48,3 +48,11 @@ export class ErrorConector extends Error {
     super(`${fuente} respondió ${estado}`);
   }
 }
+
+/** Tiempo máximo de espera por fuente: si no responde, esa parte del perfil se omite. */
+export const TIEMPO_MAXIMO_MS = 8000;
+
+/** Opciones de fetch con límite de tiempo. */
+export function conLimite(init: RequestInit = {}): RequestInit {
+  return { ...init, signal: AbortSignal.timeout(TIEMPO_MAXIMO_MS) };
+}

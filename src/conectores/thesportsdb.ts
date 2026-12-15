@@ -1,5 +1,5 @@
 import { normalizar } from "./deezer";
-import { ErrorConector, type Fetcher } from "./tipos";
+import { ErrorConector, type Fetcher, conLimite } from "./tipos";
 
 // TheSportsDB: base de datos deportiva comunitaria con API pública.
 // La llave "123" es la gratuita: unas 30 peticiones por minuto, por eso todo se guarda en caché.
@@ -75,7 +75,7 @@ interface JugadorCrudo {
 }
 
 async function pedir<T>(ruta: string, fetcher: Fetcher): Promise<T> {
-  const res = await fetcher(`${API}${ruta}`);
+  const res = await fetcher(`${API}${ruta}`, conLimite());
   if (!res.ok) throw new ErrorConector("TheSportsDB", res.status);
   return (await res.json()) as T;
 }

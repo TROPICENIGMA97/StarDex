@@ -16,3 +16,9 @@ export const AREAS = Object.keys(DESTACADOS) as (keyof typeof DESTACADOS)[];
 export function esArea(valor: string): valor is keyof typeof DESTACADOS {
   return Object.hasOwn(DESTACADOS, valor);
 }
+
+/** Si la persona está entre las destacadas, el área donde aparece (para que el perfil diga lo mismo). */
+export function areaDestacada(slug: string): Exclude<Categoria, "otro"> | undefined {
+  for (const [area, slugs] of Object.entries(DESTACADOS)) if (slugs.includes(slug)) return area as Exclude<Categoria, "otro">;
+  return undefined;
+}

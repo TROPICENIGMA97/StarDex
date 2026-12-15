@@ -1,4 +1,4 @@
-import { ErrorConector, type ArtistaMusical, type Cancion, type Fetcher } from "./tipos";
+import { ErrorConector, type ArtistaMusical, type Cancion, type Fetcher, conLimite } from "./tipos";
 
 const API = "https://api.deezer.com";
 
@@ -13,7 +13,7 @@ export function normalizar(texto: string) {
 }
 
 async function pedir<T>(ruta: string, fetcher: Fetcher): Promise<T> {
-  const res = await fetcher(`${API}${ruta}`);
+  const res = await fetcher(`${API}${ruta}`, conLimite());
   if (!res.ok) throw new ErrorConector("Deezer", res.status);
   const datos = (await res.json()) as T & { error?: { message: string } };
   if (datos.error) throw new ErrorConector("Deezer", 502);

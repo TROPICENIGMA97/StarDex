@@ -16,8 +16,8 @@ const PISTAS: [Categoria, RegExp][] = [
   ["musica", /cantante|cantautor|m[uú]sic|compositor|rapero|pianista|guitarrista|banda|grupo musical|dj\b/],
   ["deporte", /futbol|tenista|deportista|atleta|beisbol|basquet|baloncest|boxeador|piloto|nadador|ciclista|jugador|luchador|golfista|gimnasta|velocista|corredor|maratonista|saltador|lanzador|nadadora?|clavadista|judoka|karateka|taekwondoka|esgrimista|patinador|surfista|remero|jinete|halterista|ajedrecista|entrenador de f[uú]tbol|arquero|portero/],
   ["cine", /actor|actriz|director|cineasta|productor|guionista|comediante|presentador/],
-  ["literatura", /escritor|novelista|poeta|poetisa|ensayista|dramaturgo|cuentista/],
-  ["ciencia", /cient[ií]fic|f[ií]sic|qu[ií]mic|bi[oó]log|matem[aá]tic|investigador|astr[oó]nom|m[eé]dic|ge[oó]log|naturalista/],
+  ["literatura", /escritor|novelista|poeta|poetisa|ensayista|dramaturg|cuentista|periodista|narrador|cronista/],
+  ["ciencia", /cient[ií]fic|f[ií]sic|qu[ií]mic|bi[oó]log|matem[aá]tic|investigador|astr[oó]nom|m[eé]dic|ge[oó]log|naturalista|et[oó]log|primat[oó]log|antrop[oó]log|bot[aá]nic|zo[oó]log/],
   ["tecnologia", /programador|inform[aá]tic|computaci[oó]n|ingenier|inventor|empresari[oa] (de )?tecnolog|desarrollador/],
   ["arte", /pintor|escultor|artista|fot[oó]graf|arquitect|dise[nñ]ador|bailar[ií]n|core[oó]graf/],
 ];
@@ -29,8 +29,13 @@ const PISTAS: [Categoria, RegExp][] = [
  */
 export function inferirCategoria(descripcion: string | undefined, esMusico: boolean): Categoria {
   const texto = (descripcion ?? "").toLowerCase();
-  for (const [categoria, patron] of PISTAS) if (patron.test(texto)) return categoria;
-  return esMusico ? "musica" : "otro";
+  // Gana la profesión que aparece primero: "pintora y escritora" es pintora antes que escritora.
+  let mejor: { categoria: Categoria; posicion: number } | null = null;
+  for (const [categoria, patron] of PISTAS) {
+    const posicion = texto.search(patron);
+    if (posicion >= 0 && (!mejor || posicion < mejor.posicion)) mejor = { categoria, posicion };
+  }
+  return mejor?.categoria ?? (esMusico ? "musica" : "otro");
 }
 
 /** Áreas donde es normal tener discografía (actores o artistas que también cantan). */

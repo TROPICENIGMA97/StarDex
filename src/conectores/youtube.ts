@@ -1,5 +1,5 @@
 import { normalizar } from "./deezer";
-import { ErrorConector, type Fetcher } from "./tipos";
+import { ErrorConector, type Fetcher, conLimite } from "./tipos";
 
 // YouTube Data API v3: videos de jugadas de un deportista. Requiere YOUTUBE_API_KEY.
 // Cada búsqueda gasta 100 de las 10,000 unidades diarias gratuitas: los resultados se guardan en caché por días.
@@ -49,7 +49,7 @@ export async function jugadasDe(
     maxResults: "15",
     key: llave,
   });
-  const res = await fetcher(`${API}/search?${params}`);
+  const res = await fetcher(`${API}/search?${params}`, conLimite());
   if (!res.ok) throw new ErrorConector("YouTube", res.status);
   const { items } = (await res.json()) as { items: Resultado[] };
 

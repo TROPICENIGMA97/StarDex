@@ -1,4 +1,4 @@
-import { ErrorConector, type Fetcher, type PerfilEstrella, type ResultadoBusqueda } from "./tipos";
+import { ErrorConector, type Fetcher, type PerfilEstrella, type ResultadoBusqueda, conLimite } from "./tipos";
 
 // Wikipedia pide identificar la app en cada petición.
 const HEADERS = {
@@ -41,7 +41,7 @@ type PaginaBuscada = { key: string; title: string; description?: string | null; 
 
 async function pedirBusqueda(tipo: "title" | "page", q: string, idioma: string, limite: number, fetcher: Fetcher) {
   const url = `${base(idioma)}/w/rest.php/v1/search/${tipo}?q=${encodeURIComponent(q)}&limit=${limite}`;
-  const res = await fetcher(url, { headers: HEADERS });
+  const res = await fetcher(url, conLimite({ headers: HEADERS }));
   if (!res.ok) throw new ErrorConector("Wikipedia", res.status);
   return ((await res.json()) as { pages: PaginaBuscada[] }).pages;
 }
@@ -79,7 +79,7 @@ export async function obtenerPerfil(
   { idioma = "es", fetcher = fetch as Fetcher } = {},
 ): Promise<PerfilEstrella | null> {
   const url = `${base(idioma)}/api/rest_v1/page/summary/${encodeURIComponent(slug)}`;
-  const res = await fetcher(url, { headers: HEADERS });
+  const res = await fetcher(url, conLimite({ headers: HEADERS }));
   if (res.status === 404) return null;
   if (!res.ok) throw new ErrorConector("Wikipedia", res.status);
   const p = (await res.json()) as {

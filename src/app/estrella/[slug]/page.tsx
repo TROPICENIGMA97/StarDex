@@ -12,6 +12,7 @@ import { edad, formatearFecha, type DatosWikidata } from "@/conectores/wikidata"
 import { equiposConcordantes } from "@/lib/equipos";
 import type { Deportista } from "@/conectores/thesportsdb";
 import GaleriaVideos from "@/components/GaleriaVideos";
+import { areaDestacada } from "@/lib/destacados";
 import { datosWikidata, deportista, escenasDe, jugadasDe, musicaDe, perfilEstrella, registrarVisita } from "@/lib/datos";
 
 type Params = PageProps<"/estrella/[slug]">["params"];
@@ -34,7 +35,9 @@ async function Perfil({ params }: { params: Params }) {
 
   // La descripción de Wikipedia manda. Si Wikidata trae el ID de Deezer, esa música es suya sin duda;
   // si no, se busca por nombre solo donde es normal tener discografía.
-  const base = inferirCategoria(perfil.descripcion, false);
+  // Las personas destacadas siempre muestran el área donde aparecen en Explorar.
+  const destacada = areaDestacada(slug);
+  const base = destacada ?? inferirCategoria(perfil.descripcion, false);
   const nacimiento = datos?.nacimiento?.precision === 11 ? datos.nacimiento.iso : undefined;
   const [encontrada, atleta, escenas, jugadas] = await Promise.all([
     datos?.ids.deezer
@@ -48,7 +51,7 @@ async function Perfil({ params }: { params: Params }) {
     base === "deporte" ? jugadasDe(perfil.nombre) : [],
   ]);
   const musica = encontrada && (datos?.ids.deezer || mostrarMusica(base, encontrada.fans)) ? encontrada : null;
-  const categoria = inferirCategoria(perfil.descripcion, Boolean(musica?.canciones.length));
+  const categoria = destacada ?? inferirCategoria(perfil.descripcion, Boolean(musica?.canciones.length));
   const info = CATEGORIAS[categoria];
 
   // Contar visitas pasa en cada petición: se marca como dinámico antes de usar after() y la fecha de hoy

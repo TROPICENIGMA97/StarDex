@@ -1,4 +1,4 @@
-import { ErrorConector, type Fetcher } from "./tipos";
+import { ErrorConector, type Fetcher, conLimite } from "./tipos";
 
 // Wikidata: datos estructurados (CC0) de la misma persona del artículo de Wikipedia.
 // Sirve para mostrar datos clave y, sobre todo, para saber su ID exacto en otras fuentes
@@ -89,7 +89,7 @@ function leerEstatura(s?: Snak) {
 
 async function pedir<T>(params: Record<string, string>, fetcher: Fetcher): Promise<T> {
   const url = `${API}?${new URLSearchParams({ format: "json", ...params })}`;
-  const res = await fetcher(url, { headers: HEADERS });
+  const res = await fetcher(url, conLimite({ headers: HEADERS }));
   if (!res.ok) throw new ErrorConector("Wikidata", res.status);
   return (await res.json()) as T;
 }

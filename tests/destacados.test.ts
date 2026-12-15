@@ -17,3 +17,12 @@ describe("destacados", () => {
     expect(new Set(todos).size).toBe(todos.length);
   });
 });
+
+describe("areaDestacada", () => {
+  it("devuelve el área donde aparece la persona destacada", async () => {
+    const { areaDestacada } = await import("../src/lib/destacados");
+    expect(areaDestacada("Ada_Lovelace")).toBe("tecnologia");
+    expect(areaDestacada("Leonora_Carrington")).toBe("arte");
+    expect(areaDestacada("Alguien_Mas")).toBeUndefined();
+  });
+});

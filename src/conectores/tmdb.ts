@@ -1,5 +1,5 @@
 import { normalizar } from "./deezer";
-import { ErrorConector, type Fetcher } from "./tipos";
+import { ErrorConector, type Fetcher, conLimite } from "./tipos";
 
 // TMDB (The Movie Database): películas de un actor y sus videos oficiales en YouTube
 // (escenas y tráilers subidos por los estudios). Requiere la variable TMDB_TOKEN.
@@ -41,7 +41,7 @@ const TIPOS: Record<string, Escena["tipo"]> = { Clip: "Escena", Trailer: "Tráil
 const ORDEN = ["Clip", "Trailer", "Behind the Scenes"];
 
 async function pedir<T>(ruta: string, token: string, fetcher: Fetcher): Promise<T> {
-  const res = await fetcher(`${API}${ruta}`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/json" } });
+  const res = await fetcher(`${API}${ruta}`, conLimite({ headers: { Authorization: `Bearer ${token}`, Accept: "application/json" } }));
   if (!res.ok) throw new ErrorConector("TMDB", res.status);
   return (await res.json()) as T;
 }
