@@ -2,6 +2,8 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import * as deezer from "@/conectores/deezer";
 import * as thesportsdb from "@/conectores/thesportsdb";
+import * as tmdb from "@/conectores/tmdb";
+import * as youtube from "@/conectores/youtube";
 import * as wikidata from "@/conectores/wikidata";
 import * as wikipedia from "@/conectores/wikipedia";
 import { clienteAdmin } from "@/lib/supabase/servidor";
@@ -92,4 +94,30 @@ export async function registrarVisita(e: {
     p_categoria: e.categoria,
     p_deezer_id: e.deezerId ?? null,
   });
+}
+
+/** Escenas oficiales de las películas de un actor (TMDB). Sin TMDB_TOKEN no se muestra nada. */
+export async function escenasDe(tmdbId: string) {
+  "use cache";
+  cacheLife("days");
+  const token = process.env.TMDB_TOKEN;
+  if (!token) return [];
+  try {
+    return await tmdb.escenasDeActor(tmdbId, { token });
+  } catch {
+    return [];
+  }
+}
+
+/** Jugadas de un deportista (YouTube). Sin YOUTUBE_API_KEY no se muestra nada. */
+export async function jugadasDe(nombre: string) {
+  "use cache";
+  cacheLife("days");
+  const llave = process.env.YOUTUBE_API_KEY;
+  if (!llave) return [];
+  try {
+    return await youtube.jugadasDe(nombre, { llave });
+  } catch {
+    return []; // Cuota diaria agotada o llave inválida: el perfil se muestra sin jugadas
+  }
 }

@@ -11,7 +11,8 @@ import { CATEGORIAS, inferirCategoria, mostrarMusica, puedeTenerMusica } from "@
 import { edad, formatearFecha, type DatosWikidata } from "@/conectores/wikidata";
 import { equiposConcordantes } from "@/lib/equipos";
 import type { Deportista } from "@/conectores/thesportsdb";
-import { datosWikidata, deportista, musicaDe, perfilEstrella, registrarVisita } from "@/lib/datos";
+import GaleriaVideos from "@/components/GaleriaVideos";
+import { datosWikidata, deportista, escenasDe, jugadasDe, musicaDe, perfilEstrella, registrarVisita } from "@/lib/datos";
 
 type Params = PageProps<"/estrella/[slug]">["params"];
 
@@ -35,13 +36,16 @@ async function Perfil({ params }: { params: Params }) {
   // si no, se busca por nombre solo donde es normal tener discografía.
   const base = inferirCategoria(perfil.descripcion, false);
   const nacimiento = datos?.nacimiento?.precision === 11 ? datos.nacimiento.iso : undefined;
-  const [encontrada, atleta] = await Promise.all([
+  const [encontrada, atleta, escenas, jugadas] = await Promise.all([
     datos?.ids.deezer
       ? musicaDe(perfil.nombre, datos.ids.deezer)
       : puedeTenerMusica(base)
         ? musicaDe(perfil.nombre)
         : null,
     base === "deporte" ? deportista(perfil.nombre, nacimiento) : null,
+    // Escenas solo para gente de cine, por su ID exacto de TMDB; jugadas solo para deportistas.
+    base === "cine" && datos?.ids.tmdb ? escenasDe(datos.ids.tmdb) : [],
+    base === "deporte" ? jugadasDe(perfil.nombre) : [],
   ]);
   const musica = encontrada && (datos?.ids.deezer || mostrarMusica(base, encontrada.fans)) ? encontrada : null;
   const categoria = inferirCategoria(perfil.descripcion, Boolean(musica?.canciones.length));
@@ -85,6 +89,42 @@ async function Perfil({ params }: { params: Params }) {
   const pestanas = [{ titulo: "Biografía", contenido: biografia }];
   const trayectoria = atleta?.bio || (datos?.equipos.length ?? 0) > 0 ? <Trayectoria atleta={atleta} datos={datos} /> : null;
   if (trayectoria) pestanas.unshift({ titulo: "Trayectoria", contenido: trayectoria });
+  if (jugadas.length > 0) {
+    pestanas.unshift({
+      titulo: "Jugadas",
+      contenido: (
+        <div>
+          <p className="mb-6 text-estelar">Sus mejores jugadas y momentos, en videos de YouTube.</p>
+          <GaleriaVideos videos={jugadas.map((v) => ({ youtube: v.id, titulo: v.titulo, detalle: v.canal }))} />
+        </div>
+      ),
+    });
+  }
+  if (escenas.length > 0) {
+    pestanas.unshift({
+      titulo: "Escenas",
+      contenido: (
+        <div>
+          <p className="mb-6 text-estelar">Escenas y tráilers oficiales de sus películas más vistas.</p>
+          <GaleriaVideos
+            videos={escenas.map((e) => ({
+              youtube: e.youtube,
+              titulo: e.pelicula,
+              detalle: [e.anio, e.titulo].filter(Boolean).join(" · "),
+              etiqueta: e.tipo,
+            }))}
+          />
+          <p className="mt-8 text-sm text-estelar">
+            Películas y videos de{" "}
+            <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" className="underline decoration-borde underline-offset-4 hover:text-marfil">
+              TMDB
+            </a>
+            . This product uses the TMDB API but is not endorsed or certified by TMDB.
+          </p>
+        </div>
+      ),
+    });
+  }
   if (datos && datos.premios.length > 0) pestanas.push({ titulo: "Premios", contenido: <Premios datos={datos} /> });
   if (musica && musica.canciones.length > 0) {
     pestanas.unshift({

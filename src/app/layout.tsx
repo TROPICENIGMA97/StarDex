@@ -59,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <footer className="border-t border-borde/60">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-estelar sm:flex-row sm:justify-between">
-            <p>Biografías de Wikipedia (CC BY-SA), datos de Wikidata y TheSportsDB, y fragmentos de música de Deezer.</p>
+            <p>Biografías de Wikipedia (CC BY-SA), datos de Wikidata y TheSportsDB, escenas de TMDB, videos de YouTube y música de Deezer.</p>
             <p>Hecho por Ulises Camacho Pérez</p>
           </div>
         </footer>

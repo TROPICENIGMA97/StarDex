@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "upload.wikimedia.org" },
       { protocol: "https", hostname: "thumb.wikimedia.org" },
+      // Miniaturas de YouTube y pósters de TMDB
+      { protocol: "https", hostname: "i.ytimg.com" },
+      { protocol: "https", hostname: "image.tmdb.org" },
       { protocol: "https", hostname: "**.dzcdn.net" },
     ],
   },
