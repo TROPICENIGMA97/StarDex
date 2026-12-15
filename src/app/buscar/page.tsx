@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import TarjetaEstrella from "@/components/TarjetaEstrella";
+import TarjetaEstrella, { Cuadricula, EsqueletoTarjeta } from "@/components/TarjetaEstrella";
 import { buscarEstrellas } from "@/lib/datos";
 
 export const metadata: Metadata = { title: "Buscar" };
 
 export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
   return (
-    <section className="pt-10">
-      <Suspense fallback={<p className="text-slate-400">Buscando…</p>}>
+    <section className="pt-12">
+      <Suspense
+        fallback={
+          <Cuadricula>
+            {Array.from({ length: 6 }, (_, i) => (
+              <EsqueletoTarjeta key={i} />
+            ))}
+          </Cuadricula>
+        }
+      >
         <Resultados searchParams={searchParams} />
       </Suspense>
     </section>
@@ -18,7 +26,7 @@ export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
 async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">["searchParams"] }) {
   const { q } = await searchParams;
   const consulta = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
-  if (!consulta) return <p className="text-slate-400">Escribe un nombre en el buscador.</p>;
+  if (!consulta) return <p className="text-lg text-estelar">Escribe un nombre en el buscador de arriba.</p>;
 
   let resultados: Awaited<ReturnType<typeof buscarEstrellas>> = [];
   let fallo = false;
@@ -30,16 +38,16 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-black">
-        Resultados para <span className="text-violet-300">“{consulta}”</span>
-      </h1>
-      {fallo && <p className="text-rose-300">No pudimos conectar con Wikipedia. Intenta de nuevo en un momento.</p>}
-      {!fallo && resultados.length === 0 && <p className="text-slate-400">No encontramos a nadie con ese nombre.</p>}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <h1 className="titular mb-10 text-4xl sm:text-6xl">“{consulta}”</h1>
+      {fallo && <p className="text-lg text-[#ff9d7a]">Wikipedia no respondió. Vuelve a intentarlo en unos segundos.</p>}
+      {!fallo && resultados.length === 0 && (
+        <p className="text-lg text-estelar">No hay nadie con ese nombre. Revisa la ortografía o usa el nombre completo.</p>
+      )}
+      <Cuadricula>
         {resultados.map((r) => (
           <TarjetaEstrella key={r.slug} {...r} />
         ))}
-      </div>
+      </Cuadricula>
     </>
   );
 }

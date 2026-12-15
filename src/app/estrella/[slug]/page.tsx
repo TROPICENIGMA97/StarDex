@@ -1,7 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after, connection } from "next/server";
 import { Suspense } from "react";
+import AccionesEstrella from "@/components/AccionesEstrella";
+import Pestanas from "@/components/Pestanas";
 import ReproductorCanciones from "@/components/ReproductorCanciones";
 import { CATEGORIAS, inferirCategoria } from "@/lib/categorias";
 import { musicaDe, perfilEstrella, registrarVisita } from "@/lib/datos";
@@ -39,68 +42,67 @@ async function Perfil({ params }: { params: Params }) {
     }).catch(() => {}),
   );
 
-  const parrafos = perfil.bio.split(/\n+/).filter(Boolean);
+  const [entrada, ...resto] = perfil.bio.split(/\n+/).filter(Boolean);
+
+  const biografia = (
+    <div className="max-w-2xl">
+      <p className="text-xl leading-relaxed text-marfil">{entrada}</p>
+      {resto.map((p, i) => (
+        <p key={i} className="mt-5 leading-relaxed text-marfil/80">
+          {p}
+        </p>
+      ))}
+      <p className="mt-8 text-sm text-estelar">
+        Texto de{" "}
+        <a href={perfil.urlFuente} target="_blank" rel="noopener noreferrer" className="underline decoration-borde underline-offset-4 hover:text-marfil">
+          Wikipedia
+        </a>
+        , con licencia CC BY-SA 4.0.
+      </p>
+    </div>
+  );
+
+  const pestanas = [{ titulo: "Biografía", contenido: biografia }];
+  if (musica && musica.canciones.length > 0) {
+    pestanas.unshift({
+      titulo: "Música",
+      contenido: (
+        <div className="max-w-2xl">
+          <p className="mb-5 text-estelar">Sus canciones más escuchadas. Cada una suena 30 segundos, el fragmento oficial de Deezer.</p>
+          <ReproductorCanciones canciones={musica.canciones} />
+        </div>
+      ),
+    });
+  }
 
   return (
-    <article className="pt-8">
-      <header className="relative overflow-hidden rounded-3xl border border-white/10">
-        {perfil.foto && (
-          <Image src={perfil.foto} alt="" fill sizes="100vw" className="scale-110 object-cover opacity-30 blur-2xl" priority />
-        )}
-        <div className="relative flex flex-col items-center gap-6 bg-gradient-to-b from-transparent to-[#070712] p-6 sm:flex-row sm:items-end sm:p-10">
-          <div className="relative h-44 w-44 shrink-0 overflow-hidden rounded-3xl border-4 border-white/10 bg-white/5 shadow-2xl sm:h-56 sm:w-56">
-            {perfil.foto ? (
-              <Image src={perfil.foto} alt={perfil.nombre} fill sizes="224px" className="object-cover" priority />
-            ) : (
-              <span className="grid h-full place-items-center text-7xl font-black text-white/30">{perfil.nombre.charAt(0)}</span>
-            )}
+    <article className="pt-10">
+      <header className="flex flex-col gap-8 sm:flex-row sm:items-end">
+        <div className="relative aspect-[4/5] w-48 shrink-0 overflow-hidden rounded-3xl bg-tinta sm:w-60" style={{ boxShadow: `0 30px 80px -30px ${info.color}88` }}>
+          {perfil.foto ? (
+            <Image src={perfil.foto} alt={perfil.nombre} fill sizes="240px" className="object-cover" priority />
+          ) : (
+            <span className="grid size-full place-items-center text-8xl font-bold text-borde">{perfil.nombre.charAt(0)}</span>
+          )}
+        </div>
+        <div className="flex-1">
+          {categoria !== "otro" ? (
+            <Link href={`/explorar/${categoria}`} className="inline-flex items-center gap-2 text-sm font-medium text-marfil/80 hover:text-marfil">
+              <span className="size-2 rounded-full" style={{ background: info.color }} />
+              {info.nombre}
+            </Link>
+          ) : null}
+          <h1 className="titular mt-3 text-5xl sm:text-7xl">{perfil.nombre}</h1>
+          {perfil.descripcion && <p className="mt-3 text-lg text-marfil/75 first-letter:uppercase">{perfil.descripcion}</p>}
+          {musica && <p className="mt-1 text-sm text-estelar">{musica.fans.toLocaleString("es-MX")} fans en Deezer</p>}
+          <div className="mt-6">
+            <AccionesEstrella estrella={{ slug: perfil.slug, nombre: perfil.nombre, descripcion: perfil.descripcion, foto: perfil.foto }} />
           </div>
-          <div className="flex-1 text-center sm:text-left">
-            <span className={`inline-block rounded-full bg-gradient-to-r ${info.color} px-3 py-1 text-xs font-bold text-white`}>
-              {info.emoji} {info.nombre}
-            </span>
-            <h1 className="mt-3 text-4xl font-black sm:text-5xl">{perfil.nombre}</h1>
-            {perfil.descripcion && <p className="mt-2 text-lg text-slate-300 first-letter:uppercase">{perfil.descripcion}</p>}
-            {musica && (
-              <p className="mt-1 text-sm text-fuchsia-300">{musica.fans.toLocaleString("es-MX")} fans en Deezer</p>
-            )}
-          </div>
-          <button
-            disabled
-            title="Disponible en la siguiente fase"
-            className="rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-6 py-3 font-bold opacity-60"
-          >
-            + Seguir · pronto
-          </button>
         </div>
       </header>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
-        <section>
-          <h2 className="mb-4 text-xl font-black">Biografía</h2>
-          <div className="space-y-4 leading-relaxed text-slate-300">
-            {parrafos.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
-          <p className="mt-6 text-xs text-slate-500">
-            Fuente:{" "}
-            <a href={perfil.urlFuente} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">
-              Wikipedia
-            </a>{" "}
-            · Texto bajo licencia CC BY-SA 4.0
-          </p>
-        </section>
-
-        {musica && musica.canciones.length > 0 && (
-          <aside>
-            <h2 className="mb-4 text-xl font-black">🎵 Sus canciones más escuchadas</h2>
-            <ReproductorCanciones canciones={musica.canciones} />
-            <a href={musica.link} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-xs text-slate-400 hover:text-white">
-              Fragmentos oficiales de 30 s · Ver en Deezer ↗
-            </a>
-          </aside>
-        )}
+      <div className="mt-14">
+        <Pestanas pestanas={pestanas} />
       </div>
     </article>
   );
@@ -108,11 +110,17 @@ async function Perfil({ params }: { params: Params }) {
 
 function EsqueletoPerfil() {
   return (
-    <div className="pt-8">
-      <div className="h-72 animate-pulse rounded-3xl bg-white/5" />
-      <div className="mt-10 space-y-3">
-        {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-4 animate-pulse rounded bg-white/5" />
+    <div className="pt-10" aria-label="Cargando perfil">
+      <div className="flex flex-col gap-8 sm:flex-row sm:items-end">
+        <div className="aspect-[4/5] w-48 animate-pulse rounded-3xl bg-tinta sm:w-60" />
+        <div className="flex-1 space-y-4">
+          <div className="h-14 w-2/3 animate-pulse rounded-xl bg-tinta" />
+          <div className="h-5 w-1/3 animate-pulse rounded bg-tinta" />
+        </div>
+      </div>
+      <div className="mt-14 space-y-3">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-4 max-w-2xl animate-pulse rounded bg-tinta" />
         ))}
       </div>
     </div>

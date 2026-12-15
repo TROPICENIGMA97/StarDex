@@ -9,7 +9,7 @@ export default function FormularioLogin() {
 
   if (!supabase) {
     return (
-      <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-200">
+      <p className="rounded-2xl border border-cometa/40 bg-cometa/10 p-4 text-sm text-cometa">
         El login todavía no está configurado. Agrega las variables de Supabase en <code>.env.local</code>.
       </p>
     );
@@ -25,18 +25,18 @@ export default function FormularioLogin() {
   }
 
   if (estado === "enviado") {
-    return <p className="text-center text-violet-200">Revisa tu correo: te enviamos un enlace para entrar ✨</p>;
+    return <p className="text-lg text-marfil">Te enviamos un enlace a tu correo. Ábrelo en este dispositivo para entrar.</p>;
   }
 
   return (
     <div className="space-y-4">
       <button
         onClick={() => supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: volverA() } })}
-        className="w-full rounded-full bg-white px-5 py-3 font-semibold text-slate-900 transition hover:bg-slate-200"
+        className="w-full rounded-full bg-marfil px-5 py-3 font-semibold text-noche transition-colors hover:bg-white"
       >
         Continuar con Google
       </button>
-      <div className="text-center text-xs uppercase tracking-widest text-slate-500">o</div>
+      <div className="text-center text-sm text-estelar">o</div>
       <form onSubmit={enviarEnlace} className="space-y-3">
         <input
           type="email"
@@ -44,15 +44,15 @@ export default function FormularioLogin() {
           value={correo}
           onChange={(e) => setCorreo(e.target.value)}
           placeholder="tu@correo.com"
-          className="w-full rounded-full border border-white/10 bg-white/5 px-5 py-3 outline-none focus:border-violet-400"
+          className="w-full rounded-full border border-borde bg-tinta px-5 py-3 outline-none focus:border-orquidea"
         />
         <button
           disabled={estado === "enviando"}
-          className="w-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-5 py-3 font-semibold transition hover:opacity-90 disabled:opacity-50"
+          className="w-full rounded-full bg-orquidea px-5 py-3 font-semibold text-noche transition-colors hover:bg-[#d9a8ff] disabled:opacity-50"
         >
-          {estado === "enviando" ? "Enviando…" : "Recibir enlace por correo"}
+          {estado === "enviando" ? "Enviando…" : "Enviarme un enlace"}
         </button>
-        {estado === "error" && <p className="text-center text-sm text-rose-300">No se pudo enviar. Intenta de nuevo.</p>}
+        {estado === "error" && <p className="text-center text-sm text-[#ff9d7a]">No se pudo enviar el enlace. Revisa el correo e inténtalo otra vez.</p>}
       </form>
     </div>
   );

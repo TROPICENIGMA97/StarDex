@@ -6,31 +6,49 @@ export default function TarjetaEstrella({
   nombre,
   descripcion,
   foto,
-  extra,
+  color,
+  nota,
 }: {
   slug: string;
   nombre: string;
   descripcion?: string | null;
   foto?: string | null;
-  extra?: React.ReactNode;
+  color?: string;
+  nota?: string;
 }) {
   return (
-    <Link
-      href={`/estrella/${encodeURIComponent(slug)}`}
-      className="group overflow-hidden rounded-2xl border border-white/10 bg-white/5 transition hover:-translate-y-1 hover:border-violet-400/50 hover:shadow-xl hover:shadow-violet-900/30"
-    >
-      <div className="relative aspect-[4/5] bg-gradient-to-br from-violet-900/60 to-fuchsia-900/40">
+    <Link href={`/estrella/${encodeURIComponent(slug)}`} className="group block rounded-2xl outline-none">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-tinta">
         {foto ? (
-          <Image src={foto} alt={nombre} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
+          <Image
+            src={foto}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 50vw, 240px"
+            className="object-cover transition duration-500 group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
+          />
         ) : (
-          <span className="absolute inset-0 grid place-items-center text-5xl font-black text-white/30">{nombre.charAt(0)}</span>
+          <span className="grid size-full place-items-center text-6xl font-bold text-borde">{nombre.charAt(0)}</span>
         )}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-3 pt-10">
-          <p className="font-bold leading-tight">{nombre}</p>
-          {descripcion && <p className="line-clamp-1 text-xs text-slate-300 first-letter:uppercase">{descripcion}</p>}
-          {extra}
-        </div>
+        {color && <span className="absolute left-3 top-3 size-2.5 rounded-full" style={{ background: color, boxShadow: `0 0 12px ${color}` }} />}
       </div>
+      <p className="mt-3 font-semibold leading-tight group-hover:text-orquidea">{nombre}</p>
+      {descripcion && <p className="mt-0.5 line-clamp-1 text-sm text-estelar first-letter:uppercase">{descripcion}</p>}
+      {nota && <p className="mt-1 text-xs text-cometa">{nota}</p>}
     </Link>
   );
+}
+
+export function EsqueletoTarjeta() {
+  return (
+    <div aria-hidden>
+      <div className="aspect-[4/5] animate-pulse rounded-2xl bg-tinta" />
+      <div className="mt-3 h-4 w-3/4 animate-pulse rounded bg-tinta" />
+      <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-tinta" />
+    </div>
+  );
+}
+
+export function Cuadricula({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">{children}</div>;
 }
