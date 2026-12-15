@@ -81,7 +81,8 @@ export async function obtenerPerfil(
   if (p.type === "disambiguation") return null;
   return {
     slug: p.titles?.canonical ?? slug,
-    nombre: p.title,
+    // "Rosalía (cantante)" → "Rosalía": la aclaración solo sirve para distinguir páginas en Wikipedia.
+    nombre: p.title.replace(/\s*\([^)]*\)\s*$/, "") || p.title,
     descripcion: p.description,
     bio: p.extract,
     foto: fotoNitida(p.thumbnail?.source, p.originalimage),

@@ -9,3 +9,11 @@ describe("esArea", () => {
     for (const a of ["toString", "constructor", "__proto__", "hasOwnProperty", "xyz"]) expect(esArea(a)).toBe(false);
   });
 });
+
+describe("destacados", () => {
+  it("no repite personas", async () => {
+    const { DESTACADOS } = await import("../src/lib/destacados");
+    const todos = Object.values(DESTACADOS).flat();
+    expect(new Set(todos).size).toBe(todos.length);
+  });
+});

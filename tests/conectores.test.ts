@@ -137,3 +137,19 @@ describe("fotos nítidas de Wikimedia", () => {
     expect(fotoNitida(undefined, undefined)).toBeUndefined();
   });
 });
+
+describe("nombre del perfil", () => {
+  it("quita la aclaración entre paréntesis de Wikipedia", async () => {
+    const fetcher = (async () =>
+      new Response(
+        JSON.stringify({
+          type: "standard",
+          title: "Rosalía (cantante)",
+          extract: "Cantante española.",
+          content_urls: { desktop: { page: "https://es.wikipedia.org/wiki/Rosal%C3%ADa_(cantante)" } },
+        }),
+      )) as typeof fetch;
+    const p = await wikipedia.obtenerPerfil("Rosalía_(cantante)", { fetcher });
+    expect(p?.nombre).toBe("Rosalía");
+  });
+});
