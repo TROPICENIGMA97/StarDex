@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Buscador from "@/components/Buscador";
 import MenuUsuario from "@/components/MenuUsuario";
+import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
 
 export const metadata: Metadata = {

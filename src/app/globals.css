@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
 
 @theme {
   --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
