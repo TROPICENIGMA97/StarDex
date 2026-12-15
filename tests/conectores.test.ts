@@ -118,3 +118,22 @@ describe("Deezer", () => {
     await expect(deezer.buscarArtista("X", { fetcher })).rejects.toThrow("Deezer");
   });
 });
+
+describe("fotos nítidas de Wikimedia", () => {
+  const miniatura =
+    "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Foto_(x).jpg/330px-Foto_(x).jpg?utm_source=es.wikipedia.org";
+  it("cambia el ancho de la miniatura sin tocar el resto de la dirección", async () => {
+    const { cambiarAncho } = await import("../src/conectores/wikipedia");
+    expect(cambiarAncho(miniatura, 960)).toBe(
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Foto_(x).jpg/960px-Foto_(x).jpg?utm_source=es.wikipedia.org",
+    );
+    expect(cambiarAncho(undefined, 960)).toBeUndefined();
+  });
+  it("usa la original si es pequeña y una miniatura de 960 px si es enorme", async () => {
+    const { fotoNitida } = await import("../src/conectores/wikipedia");
+    expect(fotoNitida(miniatura, { source: "orig.jpg", width: 500 })).toBe("orig.jpg");
+    expect(fotoNitida(miniatura, { source: "orig.jpg", width: 3333 })).toContain("/960px-");
+    expect(fotoNitida(undefined, { source: "orig.jpg", width: 3333 })).toBe("orig.jpg");
+    expect(fotoNitida(undefined, undefined)).toBeUndefined();
+  });
+});

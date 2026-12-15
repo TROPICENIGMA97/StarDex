@@ -13,6 +13,30 @@ function asegurarHttps(url?: string) {
   return url.startsWith("//") ? `https:${url}` : url;
 }
 
+/**
+ * Wikimedia sirve miniaturas en anchos fijos (60, 120, 250, 330, 500, 960, 1280 px…).
+ * Cambia el ancho de una miniatura: .../thumb/a/ab/Foto.jpg/60px-Foto.jpg → .../960px-Foto.jpg
+ */
+export function cambiarAncho(url: string | undefined, ancho: number) {
+  if (!url) return undefined;
+  return url.replace(/\/(\d+)px-([^/?]+)(\?[^/]*)?$/, `/${ancho}px-$2$3`);
+}
+
+/**
+ * Elige una foto nítida pero ligera: la original si ya es pequeña,
+ * o una miniatura de `ancho` px si la original es enorme.
+ */
+export function fotoNitida(
+  miniatura: string | undefined,
+  original: { source: string; width?: number } | undefined,
+  ancho = 960,
+) {
+  const grande = cambiarAncho(miniatura, ancho);
+  // Si no sabemos el tamaño o la miniatura no tiene el formato esperado, la original es lo más seguro.
+  if (original && (!original.width || original.width <= ancho || !grande || grande === miniatura)) return original.source;
+  return grande ?? original?.source;
+}
+
 /** Busca personas o temas por nombre. */
 export async function buscar(
   consulta: string,
@@ -30,7 +54,8 @@ export async function buscar(
     slug: p.key,
     nombre: p.title,
     descripcion: p.description ?? undefined,
-    foto: asegurarHttps(p.thumbnail?.url),
+    // La búsqueda trae miniaturas de 60 px; 120 px se ve nítida en las sugerencias.
+    foto: cambiarAncho(asegurarHttps(p.thumbnail?.url), 120),
   }));
 }
 
@@ -50,7 +75,7 @@ export async function obtenerPerfil(
     description?: string;
     extract: string;
     thumbnail?: { source: string };
-    originalimage?: { source: string };
+    originalimage?: { source: string; width?: number };
     content_urls: { desktop: { page: string } };
   };
   if (p.type === "disambiguation") return null;
@@ -59,7 +84,7 @@ export async function obtenerPerfil(
     nombre: p.title,
     descripcion: p.description,
     bio: p.extract,
-    foto: p.originalimage?.source ?? p.thumbnail?.source,
+    foto: fotoNitida(p.thumbnail?.source, p.originalimage),
     urlFuente: p.content_urls.desktop.page,
     fuente: "Wikipedia",
   };

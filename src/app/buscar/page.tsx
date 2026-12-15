@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import TarjetaEstrella, { Cuadricula, EsqueletoTarjeta } from "@/components/TarjetaEstrella";
-import { buscarEstrellas } from "@/lib/datos";
+import { buscarEstrellas, perfilEstrella } from "@/lib/datos";
 
 export const metadata: Metadata = { title: "Buscar" };
 
@@ -31,7 +31,14 @@ async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">
   let resultados: Awaited<ReturnType<typeof buscarEstrellas>> = [];
   let fallo = false;
   try {
-    resultados = await buscarEstrellas(consulta);
+    const encontrados = await buscarEstrellas(consulta);
+    // La búsqueda solo trae miniaturas diminutas; cada perfil (en caché) trae la foto nítida.
+    resultados = await Promise.all(
+      encontrados.map(async (r) => {
+        const perfil = await perfilEstrella(r.slug).catch(() => null);
+        return { ...r, foto: perfil?.foto ?? r.foto };
+      }),
+    );
   } catch {
     fallo = true;
   }

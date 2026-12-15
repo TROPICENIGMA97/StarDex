@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
     // Fotos oficiales de Wikipedia/Wikimedia y portadas de Deezer
     remotePatterns: [
       { protocol: "https", hostname: "upload.wikimedia.org" },
+      { protocol: "https", hostname: "thumb.wikimedia.org" },
       { protocol: "https", hostname: "**.dzcdn.net" },
     ],
   },
