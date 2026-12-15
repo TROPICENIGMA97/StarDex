@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { clienteNavegador } from "@/lib/supabase/navegador";
 
@@ -61,6 +62,13 @@ export default function FormularioLogin() {
         </button>
         {estado === "error" && <p className="text-center text-sm text-[#ff9d7a]">No se pudo enviar el enlace. Revisa el correo e inténtalo otra vez.</p>}
       </form>
+      <p className="pt-2 text-xs leading-relaxed text-estelar">
+        Ulises Camacho Pérez, responsable de StarDex, usará tu correo, nombre y foto solo para crear tu cuenta, iniciar tu sesión y proteger
+        el sitio. No los usamos para publicidad ni los vendemos. Al continuar aceptas los{" "}
+        <Link href="/terminos" className="underline hover:text-marfil">Términos de uso</Link> y el{" "}
+        <Link href="/privacidad" className="underline hover:text-marfil">Aviso de privacidad</Link>, donde puedes ver cómo ejercer tus
+        derechos ARCO.
+      </p>
     </div>
   );
 }

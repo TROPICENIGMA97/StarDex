@@ -67,7 +67,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
               </p>
             </div>
-            <p className="shrink-0">Hecho por Ulises Camacho Pérez</p>
+            <div className="shrink-0 space-y-2 sm:text-right">
+              <nav aria-label="Legal" className="flex gap-4 sm:justify-end">
+                <Link href="/privacidad" className="hover:text-marfil">Aviso de privacidad</Link>
+                <Link href="/terminos" className="hover:text-marfil">Términos de uso</Link>
+              </nav>
+              <p>Hecho por Ulises Camacho Pérez</p>
+            </div>
           </div>
         </footer>
       </body>
