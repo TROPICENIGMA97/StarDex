@@ -162,6 +162,13 @@ describe("equipos que concuerdan", () => {
     expect(equiposConcordantes([{ nombre: "Inter Miami CF", desde: 2023 }], "Inter Miami")).toEqual([
       { nombre: "Inter Miami CF", periodo: "2023–hoy" },
     ]);
+    expect(equiposConcordantes([{ nombre: "Inter de Miami", desde: 2023 }], "Inter Miami")).toEqual([
+      { nombre: "Inter de Miami", periodo: "2023–hoy" },
+    ]);
+    // Sin equipo actual confirmado (retirada) nunca dice "hoy"
+    expect(equiposConcordantes([{ nombre: "Equipo de Fed Cup de Estados Unidos", desde: 1999 }])).toEqual([
+      { nombre: "Equipo de Fed Cup de Estados Unidos", periodo: "desde 1999" },
+    ]);
     expect(equiposConcordantes([{ nombre: "Central Coast Mariners", desde: 2018, hasta: 2018 }])).toEqual([
       { nombre: "Central Coast Mariners", periodo: "2018" },
     ]);
