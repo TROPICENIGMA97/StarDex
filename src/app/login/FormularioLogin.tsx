@@ -2,6 +2,9 @@
 import { useState } from "react";
 import { clienteNavegador } from "@/lib/supabase/navegador";
 
+// El botón de Google solo aparece cuando Google está activado en Supabase (Authentication → Providers).
+const conGoogle = process.env.NEXT_PUBLIC_LOGIN_GOOGLE === "1";
+
 export default function FormularioLogin() {
   const supabase = clienteNavegador();
   const [correo, setCorreo] = useState("");
@@ -30,13 +33,17 @@ export default function FormularioLogin() {
 
   return (
     <div className="space-y-4">
-      <button
-        onClick={() => supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: volverA() } })}
-        className="w-full rounded-full bg-marfil px-5 py-3 font-semibold text-noche transition-colors hover:bg-white"
-      >
-        Continuar con Google
-      </button>
-      <div className="text-center text-sm text-estelar">o</div>
+      {conGoogle && (
+        <>
+          <button
+            onClick={() => supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: volverA() } })}
+            className="w-full rounded-full bg-marfil px-5 py-3 font-semibold text-noche transition-colors hover:bg-white"
+          >
+            Continuar con Google
+          </button>
+          <div className="text-center text-sm text-estelar">o</div>
+        </>
+      )}
       <form onSubmit={enviarEnlace} className="space-y-3">
         <input
           type="email"
