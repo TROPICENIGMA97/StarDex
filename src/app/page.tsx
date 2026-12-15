@@ -1,107 +1,101 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import Buscador from "@/components/Buscador";
-import TarjetaEstrella from "@/components/TarjetaEstrella";
-import { CATEGORIAS, type Categoria } from "@/lib/categorias";
+import Constelacion, { type Punto } from "@/components/Constelacion";
+import NavArea from "@/components/NavArea";
+import TarjetaEstrella, { Cuadricula, EsqueletoTarjeta } from "@/components/TarjetaEstrella";
+import { CATEGORIAS } from "@/lib/categorias";
 import { perfilEstrella, tendencias } from "@/lib/datos";
-
-// Una estrella por área para que se vea la variedad desde el inicio
-const DESTACADOS = [
-  "Shakira",
-  "Lionel_Messi",
-  "Guillermo_del_Toro",
-  "Gabriel_García_Márquez",
-  "Marie_Curie",
-  "Frida_Kahlo",
-  "Ada_Lovelace",
-  "Natalia_Lafourcade",
-];
+import { AREAS, DESTACADOS } from "@/lib/destacados";
 
 export default function Inicio() {
   return (
     <>
-      <section className="py-16 text-center sm:py-24">
-        <p className="mb-4 text-sm font-bold uppercase tracking-[0.3em] text-violet-300">Tu red de inspiración</p>
-        <h1 className="mx-auto max-w-3xl text-4xl font-black leading-tight sm:text-6xl">
-          Descubre y sigue a quien{" "}
-          <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">te inspira</span>
-        </h1>
-        <p className="mx-auto mt-5 max-w-xl text-slate-400">
-          Cantantes, actores, deportistas, escritores, científicos y talento que va empezando. Su historia, su música y sus novedades en un solo lugar.
-        </p>
-        <div className="mt-10">
-          <Suspense>
-            <Buscador />
-          </Suspense>
+      <section className="grid items-center gap-6 pt-14 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-10">
+        <div>
+          <h1 className="titular text-6xl sm:text-8xl lg:text-[5.5rem]">Sigue a quien te inspira.</h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-marfil/75">
+            Cantantes, actores, deportistas, escritores, científicos y gente que va empezando. Su historia, su música y sus novedades en un solo lugar.
+          </p>
+          <div className="mt-8">
+            <Suspense>
+              <Buscador grande />
+            </Suspense>
+          </div>
         </div>
-        <ul className="mt-8 flex flex-wrap justify-center gap-2">
-          {(Object.keys(CATEGORIAS) as Categoria[])
-            .filter((c) => c !== "otro")
-            .map((c) => (
-              <li key={c} className={`rounded-full bg-gradient-to-r ${CATEGORIAS[c].color} p-px`}>
-                <span className="block rounded-full bg-[#0d0d1a] px-4 py-1.5 text-sm">
-                  {CATEGORIAS[c].emoji} {CATEGORIAS[c].nombre}
-                </span>
-              </li>
-            ))}
-          <li className="rounded-full border border-dashed border-amber-300/50 px-4 py-1.5 text-sm text-amber-200">🚀 Estrellas en ascenso · pronto</li>
-        </ul>
+        <Suspense fallback={<div className="aspect-[4/3]" />}>
+          <CieloDestacado />
+        </Suspense>
       </section>
 
       <Suspense fallback={null}>
-        <Tendencias />
+        <LoMasVisto />
       </Suspense>
 
-      <section>
-        <h2 className="mb-5 text-2xl font-black">✨ Destacados</h2>
-        <Suspense fallback={<Cuadricula>{DESTACADOS.map((s) => <Esqueleto key={s} />)}</Cuadricula>}>
-          <Destacados />
-        </Suspense>
+      <section className="mt-20" aria-labelledby="explorar">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <h2 id="explorar" className="titular text-4xl">Explora por área</h2>
+        </div>
+        <NavArea />
+        <p className="mt-6 text-estelar">{CATEGORIAS.musica.lema}</p>
+        <div className="mt-6">
+          <Suspense fallback={<Cuadricula>{DESTACADOS.musica.map((s) => <EsqueletoTarjeta key={s} />)}</Cuadricula>}>
+            <GridArea />
+          </Suspense>
+        </div>
       </section>
     </>
   );
 }
 
-async function Destacados() {
+async function CieloDestacado() {
   await connection(); // se consulta al visitar, no al compilar
-  const perfiles = await Promise.all(DESTACADOS.map((s) => perfilEstrella(s).catch(() => null)));
+  const puntos = await Promise.all(
+    AREAS.map(async (area): Promise<Punto> => {
+      const slug = DESTACADOS[area][0];
+      const p = await perfilEstrella(slug).catch(() => null);
+      return { slug, area, nombre: p?.nombre ?? slug.replace(/_/g, " "), foto: p?.foto };
+    }),
+  );
+  return <Constelacion puntos={puntos} />;
+}
+
+async function GridArea() {
+  await connection();
+  const perfiles = await Promise.all(DESTACADOS.musica.map((s) => perfilEstrella(s).catch(() => null)));
   return (
     <Cuadricula>
-      {perfiles.map((p, i) =>
-        p ? (
-          <TarjetaEstrella key={p.slug} slug={p.slug} nombre={p.nombre} descripcion={p.descripcion} foto={p.foto} />
-        ) : (
-          <TarjetaEstrella key={DESTACADOS[i]} slug={DESTACADOS[i]} nombre={DESTACADOS[i].replace(/_/g, " ")} />
-        ),
-      )}
+      {perfiles.map((p, i) => (
+        <TarjetaEstrella
+          key={DESTACADOS.musica[i]}
+          slug={p?.slug ?? DESTACADOS.musica[i]}
+          nombre={p?.nombre ?? DESTACADOS.musica[i].replace(/_/g, " ")}
+          descripcion={p?.descripcion}
+          foto={p?.foto}
+          color={CATEGORIAS.musica.color}
+        />
+      ))}
     </Cuadricula>
   );
 }
 
-async function Tendencias() {
+async function LoMasVisto() {
   await connection();
-  const lista = await tendencias();
+  const lista = await tendencias(6);
   if (lista.length === 0) return null;
   return (
-    <section className="mb-14">
-      <h2 className="mb-5 text-2xl font-black">🔥 Lo más visto en StarDex</h2>
+    <section className="mt-20" aria-labelledby="visto">
+      <h2 id="visto" className="titular mb-6 text-4xl">Lo más visto esta semana</h2>
       <Cuadricula>
         {lista.map((t) => (
           <TarjetaEstrella
             key={t.slug}
             {...t}
-            extra={<p className="mt-1 text-xs text-fuchsia-300">{CATEGORIAS[t.categoria].emoji} {t.visitas} visitas</p>}
+            color={CATEGORIAS[t.categoria].color}
+            nota={`${t.visitas.toLocaleString("es-MX")} ${t.visitas === 1 ? "visita" : "visitas"}`}
           />
         ))}
       </Cuadricula>
     </section>
   );
-}
-
-function Cuadricula({ children }: { children: React.ReactNode }) {
-  return <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{children}</div>;
-}
-
-function Esqueleto() {
-  return <div className="aspect-[4/5] animate-pulse rounded-2xl bg-white/5" />;
 }
