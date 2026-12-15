@@ -162,3 +162,15 @@ describe("nombre del perfil", () => {
     expect(p?.nombre).toBe("Rosalía");
   });
 });
+
+describe("búsquedas muy largas", () => {
+  it("recorta a 100 letras antes de preguntar a Wikipedia", async () => {
+    const urls: string[] = [];
+    const fetcher = (async (url: string) => {
+      urls.push(url);
+      return new Response(JSON.stringify({ pages: [] }));
+    }) as typeof fetch;
+    await wikipedia.buscar("a".repeat(5000), { fetcher, modo: "titulo" });
+    expect(decodeURIComponent(urls[0]).match(/q=(a+)/)?.[1].length).toBe(100);
+  });
+});

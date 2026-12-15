@@ -25,6 +25,8 @@ export interface Equipo {
 
 export interface DatosWikidata {
   qid: string;
+  /** "instancia de" ser humano (Q5): StarDex solo muestra perfiles de personas */
+  esPersona: boolean;
   nacimiento?: FechaWikidata;
   fallecimiento?: FechaWikidata;
   lugarNacimiento?: string;
@@ -144,6 +146,7 @@ export async function obtenerDatos(qid: string, { fetcher = fetch as Fetcher } =
 
   return {
     qid,
+    esPersona: validas(c, "P31").some((d) => idDe(d.mainsnak) === "Q5"),
     nacimiento: leerFecha(vigentes(c, "P569")[0]?.mainsnak),
     fallecimiento: leerFecha(vigentes(c, "P570")[0]?.mainsnak),
     lugarNacimiento: lugar ? nombres[lugar] : undefined,

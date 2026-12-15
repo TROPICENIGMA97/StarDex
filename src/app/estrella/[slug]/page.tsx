@@ -32,6 +32,8 @@ async function Perfil({ params }: { params: Params }) {
 
   // Wikidata dice quién es exactamente esta persona (fechas, equipos, premios y su ID en Deezer).
   const datos = perfil.qid ? await datosWikidata(perfil.qid) : null;
+  // StarDex es de personas: una canción, una película o un país no tiene perfil aquí.
+  if (datos && !datos.esPersona) notFound();
 
   // La descripción de Wikipedia manda. Si Wikidata trae el ID de Deezer, esa música es suya sin duda;
   // si no, se busca por nombre solo donde es normal tener discografía.

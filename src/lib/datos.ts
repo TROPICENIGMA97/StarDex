@@ -11,10 +11,12 @@ import type { Categoria } from "@/lib/categorias";
 
 // Capa de datos: guarda en caché las respuestas de las APIs para no pedirlas en cada visita.
 
+/** Busca por nombre y deja solo a personas (no canciones, películas ni lugares). */
 export async function buscarEstrellas(consulta: string, modo: "titulo" | "pagina" | "ambos" = "ambos") {
   "use cache";
   cacheLife("hours");
-  return wikipedia.buscar(consulta, { modo });
+  const resultados = await wikipedia.buscar(consulta, { modo, limite: 20 });
+  return (await wikipedia.soloPersonas(resultados)).slice(0, 12);
 }
 
 export async function perfilEstrella(slug: string) {

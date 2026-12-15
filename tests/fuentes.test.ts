@@ -21,6 +21,7 @@ const cadena = (v: string) => ({ rank: "normal", mainsnak: { datavalue: { value:
 
 describe("Wikidata", () => {
   const claims = {
+    P31: [item("Q5")],
     P569: [fecha("+1987-06-24T00:00:00Z")],
     P19: [item("Q52535")],
     P27: [item("Q414"), item("Q29")],
@@ -67,6 +68,7 @@ describe("Wikidata", () => {
     expect(d?.estatura).toBeCloseTo(1.69);
     expect(d?.ids.tmdb).toBe("1127406");
     expect(d?.ids.deezer).toBeUndefined();
+    expect(d?.esPersona).toBe(true);
   });
 
   it("rechaza IDs inválidos sin hacer peticiones", async () => {
@@ -172,5 +174,39 @@ describe("equipos que concuerdan", () => {
     expect(equiposConcordantes([{ nombre: "Central Coast Mariners", desde: 2018, hasta: 2018 }])).toEqual([
       { nombre: "Central Coast Mariners", periodo: "2018" },
     ]);
+  });
+});
+
+describe("solo personas en la búsqueda", () => {
+  const resultados = [
+    { slug: "Natalia_Lafourcade", nombre: "Natalia Lafourcade" },
+    { slug: "Natalia_Lafourcade_(álbum)", nombre: "Natalia Lafourcade (álbum)" },
+    { slug: "México", nombre: "México" },
+  ];
+
+  it("deja fuera álbumes, canciones y países", async () => {
+    const { soloPersonas } = await import("../src/conectores/wikipedia");
+    const fetcher = fetchFalso([
+      [
+        "prop=pageprops",
+        {
+          query: {
+            pages: {
+              "1": { title: "Natalia Lafourcade", pageprops: { wikibase_item: "Q100" } },
+              "2": { title: "Natalia Lafourcade (álbum)", pageprops: { wikibase_item: "Q200" } },
+              "3": { title: "México", pageprops: { wikibase_item: "Q96" } },
+            },
+          },
+        },
+      ],
+      ["query.wikidata.org/sparql", { results: { bindings: [{ item: { value: "http://www.wikidata.org/entity/Q100" } }] } }],
+    ]);
+    expect((await soloPersonas(resultados, { fetcher })).map((r) => r.slug)).toEqual(["Natalia_Lafourcade"]);
+  });
+
+  it("si Wikidata falla, no deja al usuario sin resultados", async () => {
+    const { soloPersonas } = await import("../src/conectores/wikipedia");
+    const fetcher = fetchFalso([["prop=pageprops", {}, 503]]);
+    expect(await soloPersonas(resultados, { fetcher })).toHaveLength(3);
   });
 });

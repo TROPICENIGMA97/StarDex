@@ -25,7 +25,7 @@ export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
 
 async function Resultados({ searchParams }: { searchParams: PageProps<"/buscar">["searchParams"] }) {
   const { q } = await searchParams;
-  const consulta = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
+  const consulta = ((Array.isArray(q) ? q[0] : q) ?? "").trim().slice(0, 100);
   if (!consulta) return <p className="text-lg text-estelar">Escribe un nombre en el buscador de arriba.</p>;
 
   let resultados: Awaited<ReturnType<typeof buscarEstrellas>> = [];
