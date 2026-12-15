@@ -37,6 +37,32 @@ const DEPORTES: Record<string, string> = {
   Cricket: "Críquet",
 };
 
+// Posiciones en español; las que solo repiten el deporte ("Tennis Player", "Driver") se omiten.
+const POSICIONES: Record<string, string> = {
+  Goalkeeper: "Portero",
+  Defender: "Defensa",
+  "Centre-Back": "Defensa central",
+  "Left-Back": "Lateral izquierdo",
+  "Right-Back": "Lateral derecho",
+  Midfielder: "Centrocampista",
+  "Defensive Midfield": "Mediocentro defensivo",
+  "Central Midfield": "Mediocentro",
+  "Attacking Midfield": "Mediapunta",
+  "Left Winger": "Extremo izquierdo",
+  "Right Winger": "Extremo derecho",
+  Forward: "Delantero",
+  "Centre-Forward": "Delantero centro",
+  Striker: "Delantero",
+  "Point Guard": "Base",
+  "Shooting Guard": "Escolta",
+  "Small Forward": "Alero",
+  "Power Forward": "Ala-pívot",
+  Center: "Pívot",
+  Pitcher: "Lanzador",
+  Catcher: "Receptor",
+  Quarterback: "Mariscal de campo",
+};
+
 interface JugadorCrudo {
   idPlayer: string;
   strPlayer: string;
@@ -114,7 +140,7 @@ export async function buscarDeportista(
     nombre: p.strPlayer,
     deporte: p.strSport ? (DEPORTES[p.strSport] ?? p.strSport) : undefined,
     equipo,
-    posicion: p.strPosition || undefined,
+    posicion: p.strPosition ? POSICIONES[p.strPosition] : undefined,
     bio,
     idiomaBio: idioma,
     enlace: `https://www.thesportsdb.com/player/${p.idPlayer}`,

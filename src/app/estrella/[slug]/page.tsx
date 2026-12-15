@@ -9,6 +9,7 @@ import Pestanas from "@/components/Pestanas";
 import ReproductorCanciones from "@/components/ReproductorCanciones";
 import { CATEGORIAS, inferirCategoria, mostrarMusica, puedeTenerMusica } from "@/lib/categorias";
 import { edad, formatearFecha, type DatosWikidata } from "@/conectores/wikidata";
+import { equiposConcordantes } from "@/lib/equipos";
 import type { Deportista } from "@/conectores/thesportsdb";
 import { datosWikidata, deportista, musicaDe, perfilEstrella, registrarVisita } from "@/lib/datos";
 
@@ -127,7 +128,7 @@ async function Perfil({ params }: { params: Params }) {
         </div>
       </header>
 
-      {datos && <FichaDatos datos={datos} atleta={atleta} hoy={hoy} />}
+      {datos && <FichaDatos datos={datos} atleta={atleta} hoy={hoy} conDescripcion={Boolean(perfil.descripcion)} />}
 
       <div className="mt-14">
         <Pestanas pestanas={pestanas} />
@@ -137,7 +138,17 @@ async function Perfil({ params }: { params: Params }) {
 }
 
 /** Datos clave de Wikidata (y de TheSportsDB para deportistas). */
-function FichaDatos({ datos, atleta, hoy }: { datos: DatosWikidata; atleta: Deportista | null; hoy: Date }) {
+function FichaDatos({
+  datos,
+  atleta,
+  hoy,
+  conDescripcion,
+}: {
+  datos: DatosWikidata;
+  atleta: Deportista | null;
+  hoy: Date;
+  conDescripcion: boolean;
+}) {
   const filas: [string, string][] = [];
   if (datos.nacimiento) {
     const anios = !datos.fallecimiento ? edad(datos.nacimiento, hoy) : undefined;
@@ -149,7 +160,8 @@ function FichaDatos({ datos, atleta, hoy }: { datos: DatosWikidata; atleta: Depo
     filas.push(["Murió", `${formatearFecha(datos.fallecimiento)}${anios !== undefined ? ` (a los ${anios} años)` : ""}`]);
   }
   if (datos.nacionalidades.length) filas.push(["Nacionalidad", datos.nacionalidades.slice(0, 3).join(", ")]);
-  if (datos.ocupaciones.length) filas.push(["Ocupación", datos.ocupaciones.slice(0, 4).join(", ")]);
+  // Wikidata nombra las ocupaciones en masculino genérico ("físico"); la descripción de Wikipedia ya lo dice bien.
+  if (!conDescripcion && datos.ocupaciones.length) filas.push(["Ocupación", datos.ocupaciones.slice(0, 4).join(", ")]);
   if (atleta?.deporte) filas.push(["Deporte", atleta.deporte]);
   // Wikidata da la posición en español; TheSportsDB solo en inglés.
   const posicion = datos.posiciones[0] ?? atleta?.posicion;
@@ -189,7 +201,7 @@ function FichaDatos({ datos, atleta, hoy }: { datos: DatosWikidata; atleta: Depo
 
 /** Equipos por año (Wikidata) y biografía deportiva larga (TheSportsDB). */
 function Trayectoria({ atleta, datos }: { atleta: Deportista | null; datos: DatosWikidata | null }) {
-  const equipos = datos?.equipos ?? [];
+  const equipos = equiposConcordantes(datos?.equipos ?? [], atleta?.equipo);
   const parrafos = atleta?.bio?.split(/\n+/).filter(Boolean) ?? [];
   return (
     <div className="grid max-w-5xl gap-12 lg:grid-cols-[1fr_18rem]">
@@ -218,11 +230,7 @@ function Trayectoria({ atleta, datos }: { atleta: Deportista | null; datos: Dato
               <li key={`${e.nombre}-${i}`} className="relative">
                 <span className="absolute -left-[1.6rem] top-1.5 size-2.5 rounded-full bg-cometa" aria-hidden />
                 <p className="font-medium">{e.nombre}</p>
-                {(e.desde || e.hasta) && (
-                  <p className="text-sm tabular-nums text-estelar">
-                    {e.desde ?? "?"}–{e.hasta ?? "hoy"}
-                  </p>
-                )}
+                {e.periodo && <p className="text-sm tabular-nums text-estelar">{e.periodo}</p>}
               </li>
             ))}
           </ol>

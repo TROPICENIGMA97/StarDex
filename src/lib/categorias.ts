@@ -14,7 +14,7 @@ export const CATEGORIAS: Record<Categoria, { nombre: string; color: string; lema
 // Palabras que aparecen en la descripción corta de Wikipedia ("futbolista argentino", "escritora mexicana"…)
 const PISTAS: [Categoria, RegExp][] = [
   ["musica", /cantante|cantautor|m[uú]sic|compositor|rapero|pianista|guitarrista|banda|grupo musical|dj\b/],
-  ["deporte", /futbol|tenista|deportista|atleta|beisbol|basquet|baloncest|boxeador|piloto|nadador|ciclista|jugador|luchador|golfista|gimnasta/],
+  ["deporte", /futbol|tenista|deportista|atleta|beisbol|basquet|baloncest|boxeador|piloto|nadador|ciclista|jugador|luchador|golfista|gimnasta|velocista|corredor|maratonista|saltador|lanzador|nadadora?|clavadista|judoka|karateka|taekwondoka|esgrimista|patinador|surfista|remero|jinete|halterista|ajedrecista|entrenador de f[uú]tbol|arquero|portero/],
   ["cine", /actor|actriz|director|cineasta|productor|guionista|comediante|presentador/],
   ["literatura", /escritor|novelista|poeta|poetisa|ensayista|dramaturgo|cuentista/],
   ["ciencia", /cient[ií]fic|f[ií]sic|qu[ií]mic|bi[oó]log|matem[aá]tic|investigador|astr[oó]nom|m[eé]dic|ge[oó]log|naturalista/],

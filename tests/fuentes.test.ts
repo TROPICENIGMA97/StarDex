@@ -151,3 +151,19 @@ describe("TheSportsDB", () => {
     await expect(thesportsdb.buscarDeportista("X", { fetcher })).rejects.toThrow("TheSportsDB");
   });
 });
+
+describe("equipos que concuerdan", () => {
+  it("solo el equipo actual lleva 'hoy' y se agrega si Wikidata no lo tiene", async () => {
+    const { equiposConcordantes } = await import("../src/lib/equipos");
+    expect(equiposConcordantes([{ nombre: "Red Bull Racing", desde: 2021 }], "Cadillac Formula 1 Team")).toEqual([
+      { nombre: "Red Bull Racing", periodo: "desde 2021" },
+      { nombre: "Cadillac Formula 1 Team", periodo: "actual" },
+    ]);
+    expect(equiposConcordantes([{ nombre: "Inter Miami CF", desde: 2023 }], "Inter Miami")).toEqual([
+      { nombre: "Inter Miami CF", periodo: "2023–hoy" },
+    ]);
+    expect(equiposConcordantes([{ nombre: "Central Coast Mariners", desde: 2018, hasta: 2018 }])).toEqual([
+      { nombre: "Central Coast Mariners", periodo: "2018" },
+    ]);
+  });
+});
