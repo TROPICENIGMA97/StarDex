@@ -1,14 +1,14 @@
 export type Categoria = "musica" | "cine" | "deporte" | "literatura" | "ciencia" | "tecnologia" | "arte" | "otro";
 
-export const CATEGORIAS: Record<Categoria, { nombre: string; emoji: string; color: string }> = {
-  musica: { nombre: "Música", emoji: "🎵", color: "from-fuchsia-500 to-pink-500" },
-  cine: { nombre: "Cine y TV", emoji: "🎬", color: "from-amber-400 to-orange-500" },
-  deporte: { nombre: "Deporte", emoji: "⚽", color: "from-emerald-400 to-teal-500" },
-  literatura: { nombre: "Literatura", emoji: "📚", color: "from-rose-400 to-red-500" },
-  ciencia: { nombre: "Ciencia", emoji: "🔬", color: "from-sky-400 to-cyan-500" },
-  tecnologia: { nombre: "Tecnología", emoji: "💻", color: "from-indigo-400 to-violet-500" },
-  arte: { nombre: "Arte y cultura", emoji: "🎨", color: "from-lime-400 to-green-500" },
-  otro: { nombre: "Personaje", emoji: "⭐", color: "from-slate-400 to-slate-500" },
+export const CATEGORIAS: Record<Categoria, { nombre: string; color: string; lema: string }> = {
+  musica: { nombre: "Música", color: "#ff8fc7", lema: "Voces y canciones que te acompañan" },
+  cine: { nombre: "Cine y TV", color: "#ffc567", lema: "Historias contadas en pantalla" },
+  deporte: { nombre: "Deporte", color: "#6fe3b8", lema: "Disciplina convertida en hazañas" },
+  literatura: { nombre: "Literatura", color: "#ff9d7a", lema: "Mundos escritos página a página" },
+  ciencia: { nombre: "Ciencia", color: "#7cc8ff", lema: "Preguntas que cambiaron lo que sabemos" },
+  tecnologia: { nombre: "Tecnología", color: "#c98bff", lema: "Ideas que hoy usas sin notarlo" },
+  arte: { nombre: "Arte y cultura", color: "#d4e86a", lema: "Miradas que se volvieron imágenes" },
+  otro: { nombre: "Personaje", color: "#8a8fb8", lema: "" },
 };
 
 // Palabras que aparecen en la descripción corta de Wikipedia ("futbolista argentino", "escritora mexicana"…)
