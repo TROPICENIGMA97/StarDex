@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Buscador from "@/components/Buscador";
 import MenuUsuario from "@/components/MenuUsuario";
 import "@fontsource-variable/bricolage-grotesque";
+import LogoTMDB from "@/components/LogoTMDB";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -58,9 +59,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <footer className="border-t border-borde/60">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-estelar sm:flex-row sm:justify-between">
-            <p>Biografías de Wikipedia (CC BY-SA), datos de Wikidata y TheSportsDB, escenas de TMDB, videos de YouTube y música de Deezer.</p>
-            <p>Hecho por Ulises Camacho Pérez</p>
+          <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-estelar sm:flex-row sm:justify-between">
+            <div className="space-y-2">
+              <p>Biografías de Wikipedia (CC BY-SA), datos de Wikidata y TheSportsDB, escenas de TMDB, videos de YouTube y música de Deezer.</p>
+              <p className="flex items-center gap-3 text-xs">
+                <LogoTMDB />
+                <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+              </p>
+            </div>
+            <p className="shrink-0">Hecho por Ulises Camacho Pérez</p>
           </div>
         </footer>
       </body>

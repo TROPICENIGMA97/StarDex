@@ -12,6 +12,7 @@ import { edad, formatearFecha, type DatosWikidata } from "@/conectores/wikidata"
 import { equiposConcordantes } from "@/lib/equipos";
 import type { Deportista } from "@/conectores/thesportsdb";
 import GaleriaVideos from "@/components/GaleriaVideos";
+import LogoTMDB from "@/components/LogoTMDB";
 import { areaDestacada } from "@/lib/destacados";
 import { datosWikidata, deportista, escenasDe, jugadasDe, musicaDe, perfilEstrella, registrarVisita } from "@/lib/datos";
 
@@ -119,12 +120,9 @@ async function Perfil({ params }: { params: Params }) {
               etiqueta: e.tipo,
             }))}
           />
-          <p className="mt-8 text-sm text-estelar">
-            Películas y videos de{" "}
-            <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer" className="underline decoration-borde underline-offset-4 hover:text-marfil">
-              TMDB
-            </a>
-            . This product uses the TMDB API but is not endorsed or certified by TMDB.
+          <p className="mt-8 flex flex-wrap items-center gap-3 text-sm text-estelar">
+            <LogoTMDB alto={14} />
+            <span>Películas y videos de TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
           </p>
         </div>
       ),

@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
       // Miniaturas de YouTube y pósters de TMDB
       { protocol: "https", hostname: "i.ytimg.com" },
       { protocol: "https", hostname: "image.tmdb.org" },
+      { protocol: "https", hostname: "www.themoviedb.org", pathname: "/assets/**" },
       { protocol: "https", hostname: "**.dzcdn.net" },
     ],
   },
