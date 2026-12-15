@@ -7,7 +7,7 @@ import AccionesEstrella from "@/components/AccionesEstrella";
 import Foto3D from "@/components/Foto3D";
 import Pestanas from "@/components/Pestanas";
 import ReproductorCanciones from "@/components/ReproductorCanciones";
-import { CATEGORIAS, inferirCategoria } from "@/lib/categorias";
+import { CATEGORIAS, inferirCategoria, mostrarMusica, puedeTenerMusica } from "@/lib/categorias";
 import { musicaDe, perfilEstrella, registrarVisita } from "@/lib/datos";
 
 type Params = PageProps<"/estrella/[slug]">["params"];
@@ -25,7 +25,10 @@ async function Perfil({ params }: { params: Params }) {
   const perfil = await perfilEstrella(slug).catch(() => null);
   if (!perfil) notFound();
 
-  const musica = await musicaDe(perfil.nombre);
+  // La descripción de Wikipedia manda; Deezer solo se consulta si la persona puede tener discografía.
+  const base = inferirCategoria(perfil.descripcion, false);
+  const encontrada = puedeTenerMusica(base) ? await musicaDe(perfil.nombre) : null;
+  const musica = encontrada && mostrarMusica(base, encontrada.fans) ? encontrada : null;
   const categoria = inferirCategoria(perfil.descripcion, Boolean(musica?.canciones.length));
   const info = CATEGORIAS[categoria];
 

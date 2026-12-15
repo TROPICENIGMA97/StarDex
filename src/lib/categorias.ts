@@ -22,10 +22,29 @@ const PISTAS: [Categoria, RegExp][] = [
   ["arte", /pintor|escultor|artista|fot[oó]graf|arquitect|dise[nñ]ador|bailar[ií]n|core[oó]graf/],
 ];
 
-/** Adivina la categoría. Si Deezer encontró al artista, es música. */
+/**
+ * Adivina la categoría por la descripción de Wikipedia.
+ * Que Deezer tenga un artista con el mismo nombre solo cuenta cuando la descripción no dice nada:
+ * así un futbolista llamado igual que un cantante desconocido sigue siendo futbolista.
+ */
 export function inferirCategoria(descripcion: string | undefined, esMusico: boolean): Categoria {
-  if (esMusico) return "musica";
   const texto = (descripcion ?? "").toLowerCase();
   for (const [categoria, patron] of PISTAS) if (patron.test(texto)) return categoria;
-  return "otro";
+  return esMusico ? "musica" : "otro";
+}
+
+/** Áreas donde es normal tener discografía (actores o artistas que también cantan). */
+const PUEDEN_CANTAR: Categoria[] = ["musica", "cine", "arte", "otro"];
+
+/** Fans mínimos en Deezer para creer que un homónimo es la misma persona cuando no es músico de profesión. */
+export const FANS_MINIMOS = 10_000;
+
+/** Decide si se muestra la música encontrada en Deezer para esta persona. */
+export function mostrarMusica(base: Categoria, fans: number | undefined) {
+  if (!PUEDEN_CANTAR.includes(base) || fans === undefined) return false;
+  return base === "musica" || fans >= FANS_MINIMOS;
+}
+
+export function puedeTenerMusica(base: Categoria) {
+  return PUEDEN_CANTAR.includes(base);
 }

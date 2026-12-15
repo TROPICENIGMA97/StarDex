@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inferirCategoria } from "../src/lib/categorias";
+import { inferirCategoria, mostrarMusica } from "../src/lib/categorias";
 
 describe("inferirCategoria", () => {
   it.each([
@@ -15,8 +15,18 @@ describe("inferirCategoria", () => {
     expect(inferirCategoria(descripcion, false)).toBe(esperado);
   });
 
-  it("si es músico en Deezer gana música", () => {
-    expect(inferirCategoria("actor estadounidense", true)).toBe("musica");
+  it("la descripción manda sobre Deezer", () => {
+    expect(inferirCategoria("futbolista argentino", true)).toBe("deporte");
+    expect(inferirCategoria(undefined, true)).toBe("musica");
+  });
+
+  it("solo muestra música de homónimos famosos y nunca a deportistas o científicos", () => {
+    expect(mostrarMusica("deporte", 9_000_000)).toBe(false);
+    expect(mostrarMusica("ciencia", 50_000)).toBe(false);
+    expect(mostrarMusica("musica", 165)).toBe(true);
+    expect(mostrarMusica("otro", 165)).toBe(false);
+    expect(mostrarMusica("cine", 2_000_000)).toBe(true);
+    expect(mostrarMusica("otro", undefined)).toBe(false);
   });
 
   it("sin descripción es otro", () => {
