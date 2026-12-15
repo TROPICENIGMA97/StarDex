@@ -1,8 +1,22 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+// Cabeceras de seguridad básicas para todas las páginas.
+const SEGURIDAD = [
+  // Nadie puede meter StarDex dentro de otra página (evita el clickjacking)
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: SEGURIDAD }];
+  },
   partialPrefetching: true,
   turbopack: {
     // La raíz es esta carpeta, aunque haya otro package-lock.json más arriba (por ejemplo en la carpeta de usuario).
