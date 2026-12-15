@@ -57,8 +57,28 @@ async function pedir<T>(ruta: string, fetcher: Fetcher): Promise<T> {
 /** Equipos que TheSportsDB marca como "_Retired Tennis", "_Free Agent", etc. no son equipos reales. */
 const equipoReal = (e?: string | null) => (e && !e.startsWith("_") ? e : undefined);
 
-/** Párrafos limpios: TheSportsDB usa saltos de Windows y a veces líneas vacías repetidas. */
-const limpiarBio = (t?: string | null) => t?.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim() || undefined;
+/**
+ * Párrafos limpios: TheSportsDB usa saltos de Windows, líneas vacías repetidas
+ * y a veces arrastra números de nota de Wikipedia ("desde 2005.11 Juega…").
+ */
+export const limpiarBio = (t?: string | null) =>
+  t
+    ?.replace(/\r\n?/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/([a-záéíóúñ)\d])\.(\d{1,3}(?:,\d{1,3})*)(?=\s+[A-ZÁÉÍÓÚÑ¿¡])/g, "$1.")
+    .trim() || undefined;
+
+/**
+ * Elige la biografía que concuerda con el presente: si juega en un equipo,
+ * debe mencionarlo (las traducciones a veces se quedan años atrás). Primero español, luego inglés.
+ */
+export function elegirBio(es?: string, en?: string, equipo?: string): { bio?: string; idioma?: "es" | "en" } {
+  const clave = equipo ? normalizar(equipo).split(" ").slice(0, 2).join(" ") : undefined;
+  const alDia = (t?: string) => Boolean(t) && (!clave || normalizar(t!).includes(clave));
+  if (alDia(es)) return { bio: es, idioma: "es" };
+  if (alDia(en)) return { bio: en, idioma: "en" };
+  return {};
+}
 
 /**
  * Busca al deportista y confirma que es la misma persona.
@@ -87,14 +107,16 @@ export async function buscarDeportista(
   // La búsqueda trae pocos campos; la ficha completa trae la biografía.
   const ficha = await pedir<{ players: JugadorCrudo[] | null }>(`/lookupplayer.php?id=${elegido.idPlayer}`, fetcher);
   const p = ficha.players?.[0] ?? elegido;
+  const equipo = equipoReal(p.strTeam);
+  const { bio, idioma } = elegirBio(limpiarBio(p.strDescriptionES), limpiarBio(p.strDescriptionEN), equipo);
   return {
     id: p.idPlayer,
     nombre: p.strPlayer,
     deporte: p.strSport ? (DEPORTES[p.strSport] ?? p.strSport) : undefined,
-    equipo: equipoReal(p.strTeam),
+    equipo,
     posicion: p.strPosition || undefined,
-    bio: limpiarBio(p.strDescriptionES) ?? limpiarBio(p.strDescriptionEN),
-    idiomaBio: limpiarBio(p.strDescriptionES) ? "es" : limpiarBio(p.strDescriptionEN) ? "en" : undefined,
+    bio,
+    idiomaBio: idioma,
     enlace: `https://www.thesportsdb.com/player/${p.idPlayer}`,
   };
 }

@@ -195,7 +195,7 @@ function Trayectoria({ atleta, datos }: { atleta: Deportista | null; datos: Dato
     <div className="grid max-w-5xl gap-12 lg:grid-cols-[1fr_18rem]">
       {parrafos.length > 0 && (
         <div>
-          {atleta?.idiomaBio === "en" && <p className="mb-4 text-sm text-cometa">Esta biografía solo está disponible en inglés.</p>}
+          {atleta?.idiomaBio === "en" && <p className="mb-4 text-sm text-cometa">Biografía en inglés: es la versión más actualizada que hay.</p>}
           {parrafos.map((p, i) => (
             <p key={i} className={i === 0 ? "text-xl leading-relaxed text-marfil" : "mt-5 leading-relaxed text-marfil/80"}>
               {p}

@@ -101,7 +101,7 @@ describe("TheSportsDB", () => {
         strSport: "Soccer",
         strTeam: "Inter Miami",
         strPosition: "Right Winger",
-        strDescriptionES: "Primer párrafo.\r\n\r\n\r\nSegundo párrafo.",
+        strDescriptionES: "Juega en el Inter Miami.\r\n\r\n\r\nSegundo párrafo.",
       },
     ],
   };
@@ -113,7 +113,22 @@ describe("TheSportsDB", () => {
     ]);
     const d = await thesportsdb.buscarDeportista("Lionel Messi", { nacimiento: "1987-06-24", fetcher });
     expect(d).toMatchObject({ id: "1", deporte: "Fútbol", equipo: "Inter Miami", idiomaBio: "es" });
-    expect(d?.bio).toBe("Primer párrafo.\n\nSegundo párrafo.");
+    expect(d?.bio).toBe("Juega en el Inter Miami.\n\nSegundo párrafo.");
+  });
+
+  it("descarta la biografía desactualizada y usa la que menciona el equipo actual", () => {
+    const viejaEs = "Juega como delantero en el F. C. Barcelona.";
+    const en = "He plays for Inter Miami.";
+    expect(thesportsdb.elegirBio(viejaEs, en, "Inter Miami")).toEqual({ bio: en, idioma: "en" });
+    expect(thesportsdb.elegirBio(viejaEs, undefined, "Inter Miami")).toEqual({});
+    expect(thesportsdb.elegirBio(viejaEs, en, undefined)).toEqual({ bio: viejaEs, idioma: "es" });
+  });
+
+  it("quita números de notas pegados al punto", () => {
+    expect(thesportsdb.limpiarBio("nacionalidad española desde 2005.11 Juega como delantero.")).toBe(
+      "nacionalidad española desde 2005. Juega como delantero.",
+    );
+    expect(thesportsdb.limpiarBio("Mide 1.69 metros.")).toBe("Mide 1.69 metros.");
   });
 
   it("no adivina si hay dos con el mismo nombre y no sabemos la fecha", async () => {
