@@ -98,27 +98,35 @@ export async function registrarVisita(e: {
   });
 }
 
-/** Escenas oficiales de las películas de un actor (TMDB). Sin TMDB_TOKEN no se muestra nada. */
-export async function escenasDe(tmdbId: string, actor?: string) {
+// Los errores (cuota agotada, red caída) no se guardan en caché: así el siguiente visitante vuelve a intentarlo.
+
+async function escenasGuardadas(tmdbId: string, actor?: string) {
   "use cache";
   cacheLife("days");
-  const token = process.env.TMDB_TOKEN;
-  if (!token) return [];
+  return tmdb.escenasDeActor(tmdbId, { token: process.env.TMDB_TOKEN!, actor });
+}
+
+/** Escenas oficiales de las películas de un actor (TMDB). Sin TMDB_TOKEN no se muestra nada. */
+export async function escenasDe(tmdbId: string, actor?: string) {
+  if (!process.env.TMDB_TOKEN) return [];
   try {
-    return await tmdb.escenasDeActor(tmdbId, { token, actor });
+    return await escenasGuardadas(tmdbId, actor);
   } catch {
     return [];
   }
 }
 
-/** Jugadas de un deportista (YouTube). Sin YOUTUBE_API_KEY no se muestra nada. */
-export async function jugadasDe(nombre: string) {
+async function jugadasGuardadas(nombre: string) {
   "use cache";
   cacheLife("days");
-  const llave = process.env.YOUTUBE_API_KEY;
-  if (!llave) return [];
+  return youtube.jugadasDe(nombre, { llave: process.env.YOUTUBE_API_KEY! });
+}
+
+/** Jugadas de un deportista (YouTube). Sin YOUTUBE_API_KEY no se muestra nada. */
+export async function jugadasDe(nombre: string) {
+  if (!process.env.YOUTUBE_API_KEY) return [];
   try {
-    return await youtube.jugadasDe(nombre, { llave });
+    return await jugadasGuardadas(nombre);
   } catch {
     return []; // Cuota diaria agotada o llave inválida: el perfil se muestra sin jugadas
   }
