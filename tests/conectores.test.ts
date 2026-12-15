@@ -24,10 +24,19 @@ describe("Wikipedia", () => {
         },
       },
     });
-    const r = await wikipedia.buscar("frida", { fetcher });
+    const r = await wikipedia.buscar("frida", { fetcher, modo: "pagina" });
     expect(r[0]).toEqual({ slug: "Frida_Kahlo", nombre: "Frida Kahlo", descripcion: "pintora mexicana", foto: "https://upload.wikimedia.org/f.jpg" });
     expect(r[1].foto).toBeUndefined();
     expect(fetcher.mock.calls[0][0]).toContain("q=frida");
+  });
+
+  it("combina búsqueda por título y por texto sin repetir", async () => {
+    const fetcher = fetchFalso({
+      "search/title": { body: { pages: [{ key: "Bad_Bunny", title: "Bad Bunny" }] } },
+      "search/page": { body: { pages: [{ key: "Bun_B", title: "Bun B" }, { key: "Bad_Bunny", title: "Bad Bunny" }] } },
+    });
+    const r = await wikipedia.buscar("bad bun", { fetcher });
+    expect(r.map((x) => x.slug)).toEqual(["Bad_Bunny", "Bun_B"]);
   });
 
   it("no busca con texto vacío", async () => {

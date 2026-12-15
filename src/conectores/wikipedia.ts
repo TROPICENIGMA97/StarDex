@@ -37,20 +37,34 @@ export function fotoNitida(
   return grande ?? original?.source;
 }
 
-/** Busca personas o temas por nombre. */
+type PaginaBuscada = { key: string; title: string; description?: string | null; thumbnail?: { url: string } | null };
+
+async function pedirBusqueda(tipo: "title" | "page", q: string, idioma: string, limite: number, fetcher: Fetcher) {
+  const url = `${base(idioma)}/w/rest.php/v1/search/${tipo}?q=${encodeURIComponent(q)}&limit=${limite}`;
+  const res = await fetcher(url, { headers: HEADERS });
+  if (!res.ok) throw new ErrorConector("Wikipedia", res.status);
+  return ((await res.json()) as { pages: PaginaBuscada[] }).pages;
+}
+
+/**
+ * Busca personas o temas por nombre.
+ * - "titulo": por el inicio del título; sirve para nombres a medio escribir ("bad bun" → Bad Bunny).
+ * - "pagina": por el texto de los artículos; encuentra apodos o nombres sueltos.
+ * - "ambos": títulos primero y luego texto, sin repetir.
+ */
 export async function buscar(
   consulta: string,
-  { idioma = "es", limite = 12, fetcher = fetch as Fetcher } = {},
+  { idioma = "es", limite = 12, modo = "ambos" as "titulo" | "pagina" | "ambos", fetcher = fetch as Fetcher } = {},
 ): Promise<ResultadoBusqueda[]> {
   const q = consulta.trim();
   if (!q) return [];
-  const url = `${base(idioma)}/w/rest.php/v1/search/page?q=${encodeURIComponent(q)}&limit=${limite}`;
-  const res = await fetcher(url, { headers: HEADERS });
-  if (!res.ok) throw new ErrorConector("Wikipedia", res.status);
-  const datos = (await res.json()) as {
-    pages: { key: string; title: string; description?: string | null; thumbnail?: { url: string } | null }[];
-  };
-  return datos.pages.map((p) => ({
+  const [porTitulo, porPagina] = await Promise.all([
+    modo === "pagina" ? [] : pedirBusqueda("title", q, idioma, limite, fetcher),
+    modo === "titulo" ? [] : pedirBusqueda("page", q, idioma, limite, fetcher),
+  ]);
+  const vistos = new Set<string>();
+  const unicos = [...porTitulo, ...porPagina].filter((p) => !vistos.has(p.key) && vistos.add(p.key));
+  return unicos.slice(0, limite).map((p) => ({
     slug: p.key,
     nombre: p.title,
     descripcion: p.description ?? undefined,

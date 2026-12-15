@@ -6,7 +6,9 @@ export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get("q")?.trim() ?? "";
   if (q.length < 2) return NextResponse.json([]);
   try {
-    const resultados = await buscarEstrellas(q);
+    // Mientras se escribe, buscar por el inicio del título; si no hay nada, por el texto de los artículos.
+    let resultados = await buscarEstrellas(q, "titulo");
+    if (resultados.length === 0) resultados = await buscarEstrellas(q, "pagina");
     return NextResponse.json(resultados.slice(0, 6));
   } catch {
     return NextResponse.json({ error: "Wikipedia no respondió" }, { status: 502 });

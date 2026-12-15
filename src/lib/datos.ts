@@ -7,10 +7,10 @@ import type { Categoria } from "@/lib/categorias";
 
 // Capa de datos: guarda en caché las respuestas de las APIs para no pedirlas en cada visita.
 
-export async function buscarEstrellas(consulta: string) {
+export async function buscarEstrellas(consulta: string, modo: "titulo" | "pagina" | "ambos" = "ambos") {
   "use cache";
   cacheLife("hours");
-  return wikipedia.buscar(consulta);
+  return wikipedia.buscar(consulta, { modo });
 }
 
 export async function perfilEstrella(slug: string) {
