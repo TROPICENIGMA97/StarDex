@@ -49,9 +49,14 @@ interface Declaracion {
 }
 type Declaraciones = Record<string, Declaracion[]>;
 
-/** Las declaraciones vigentes: las "preferidas" si las hay; nunca las obsoletas. */
+/** Todas las declaraciones válidas (nunca las obsoletas). Para listas: equipos, premios, nacionalidades… */
+function validas(declaraciones: Declaraciones, propiedad: string): Declaracion[] {
+  return (declaraciones[propiedad] ?? []).filter((d) => d.rank !== "deprecated" && d.mainsnak.datavalue);
+}
+
+/** Para datos de un solo valor (fecha de nacimiento, lugar…): la "preferida" si la hay. */
 function vigentes(declaraciones: Declaraciones, propiedad: string): Declaracion[] {
-  const todas = (declaraciones[propiedad] ?? []).filter((d) => d.rank !== "deprecated" && d.mainsnak.datavalue);
+  const todas = validas(declaraciones, propiedad);
   const preferidas = todas.filter((d) => d.rank === "preferred");
   return preferidas.length ? preferidas : todas;
 }
@@ -120,12 +125,12 @@ export async function obtenerDatos(qid: string, { fetcher = fetch as Fetcher } =
   const c = entidad.claims;
 
   const lugar = idDe(vigentes(c, "P19")[0]?.mainsnak);
-  const nacionalidades = vigentes(c, "P27").map((d) => idDe(d.mainsnak)).filter(Boolean) as string[];
-  const ocupaciones = vigentes(c, "P106").map((d) => idDe(d.mainsnak)).filter(Boolean) as string[];
-  const todosPremios = vigentes(c, "P166").map((d) => idDe(d.mainsnak)).filter(Boolean) as string[];
+  const nacionalidades = validas(c, "P27").map((d) => idDe(d.mainsnak)).filter(Boolean) as string[];
+  const ocupaciones = validas(c, "P106").map((d) => idDe(d.mainsnak)).filter(Boolean) as string[];
+  const todosPremios = validas(c, "P166").map((d) => idDe(d.mainsnak)).filter(Boolean) as string[];
   const premios = [...new Set(todosPremios)];
-  const posiciones = vigentes(c, "P413").map((d) => idDe(d.mainsnak)).filter(Boolean) as string[];
-  const equiposCrudos = vigentes(c, "P54")
+  const posiciones = validas(c, "P413").map((d) => idDe(d.mainsnak)).filter(Boolean) as string[];
+  const equiposCrudos = validas(c, "P54")
     .map((d) => ({ id: idDe(d.mainsnak), desde: anio(d.qualifiers?.P580?.[0]), hasta: anio(d.qualifiers?.P582?.[0]) }))
     .filter((e): e is { id: string; desde: number | undefined; hasta: number | undefined } => Boolean(e.id));
 

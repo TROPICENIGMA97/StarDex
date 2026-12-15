@@ -28,7 +28,7 @@ describe("Wikidata", () => {
     P166: [item("Q1"), item("Q2"), item("Q1")],
     P54: [
       item("Q10467", "normal", { P580: [{ datavalue: { value: { time: "+2004-00-00T00:00:00Z", precision: 9 } } }], P582: [{ datavalue: { value: { time: "+2021-00-00T00:00:00Z", precision: 9 } } }] }),
-      item("Q2346842", "normal", { P580: [{ datavalue: { value: { time: "+2023-00-00T00:00:00Z", precision: 9 } } }] }),
+      item("Q2346842", "preferred", { P580: [{ datavalue: { value: { time: "+2023-00-00T00:00:00Z", precision: 9 } } }] }),
     ],
     P2048: [{ rank: "normal", mainsnak: { datavalue: { value: { amount: "+169", unit: "http://www.wikidata.org/entity/Q174728" } } } }],
     P4985: [cadena("1127406")],
