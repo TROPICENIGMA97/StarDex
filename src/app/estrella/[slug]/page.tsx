@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
+import { after, connection } from "next/server";
 import { Suspense } from "react";
 import ReproductorCanciones from "@/components/ReproductorCanciones";
 import { CATEGORIAS, inferirCategoria } from "@/lib/categorias";
@@ -25,6 +25,8 @@ async function Perfil({ params }: { params: Params }) {
   const categoria = inferirCategoria(perfil.descripcion, Boolean(musica?.canciones.length));
   const info = CATEGORIAS[categoria];
 
+  // Contar visitas pasa en cada petición: se marca como dinámico antes de usar after()
+  await connection();
   // Cuenta la visita después de responder, sin hacer esperar al usuario
   after(() =>
     registrarVisita({
