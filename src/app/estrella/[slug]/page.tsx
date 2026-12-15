@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { after, connection } from "next/server";
 import { Suspense } from "react";
 import AccionesEstrella from "@/components/AccionesEstrella";
+import Foto3D from "@/components/Foto3D";
 import Pestanas from "@/components/Pestanas";
 import ReproductorCanciones from "@/components/ReproductorCanciones";
 import { CATEGORIAS, inferirCategoria } from "@/lib/categorias";
@@ -78,12 +79,16 @@ async function Perfil({ params }: { params: Params }) {
   return (
     <article className="pt-10">
       <header className="flex flex-col gap-8 sm:flex-row sm:items-end">
-        <div className="relative aspect-[4/5] w-48 shrink-0 overflow-hidden rounded-3xl bg-tinta sm:w-60" style={{ boxShadow: `0 30px 80px -30px ${info.color}88` }}>
-          {perfil.foto ? (
-            <Image src={perfil.foto} alt={perfil.nombre} fill sizes="240px" className="object-cover" priority />
-          ) : (
-            <span className="grid size-full place-items-center text-8xl font-bold text-borde">{perfil.nombre.charAt(0)}</span>
-          )}
+        <div className="w-48 shrink-0 sm:w-60">
+          <Foto3D className="aspect-[4/5] rounded-3xl bg-tinta" color={info.color} intensidad={18}>
+            <div className="absolute inset-0 overflow-hidden rounded-3xl">
+              {perfil.foto ? (
+                <Image src={perfil.foto} alt={perfil.nombre} fill sizes="240px" className="object-cover" priority />
+              ) : (
+                <span className="grid size-full place-items-center text-8xl font-bold text-borde">{perfil.nombre.charAt(0)}</span>
+              )}
+            </div>
+          </Foto3D>
         </div>
         <div className="flex-1">
           {categoria !== "otro" ? (

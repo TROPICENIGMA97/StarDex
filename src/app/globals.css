@@ -86,6 +86,42 @@ body {
   animation: brillo 6s ease-in-out infinite;
 }
 
+/* Fotos en 3D */
+.foto3d {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 50%;
+  --brillo: 0;
+  --sx: 0px;
+  --sy: 18px;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.45s ease;
+  box-shadow:
+    var(--sx) var(--sy) 40px -12px rgb(0 0 0 / 0.6),
+    0 0 0 1px rgb(243 238 223 / 0.06);
+  will-change: transform;
+}
+.foto3d:hover {
+  transition: transform 0.08s linear, box-shadow 0.2s ease;
+  box-shadow:
+    var(--sx) var(--sy) 50px -10px color-mix(in srgb, var(--sombra) 45%, transparent),
+    0 0 0 1px rgb(243 238 223 / 0.12);
+}
+/* La foto sale ligeramente hacia el frente */
+.foto3d > :first-child {
+  transform: translateZ(24px) scale(0.96);
+}
+.foto3d-brillo {
+  border-radius: inherit;
+  opacity: var(--brillo);
+  transition: opacity 0.3s ease;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgb(255 255 255 / 0.28), transparent 55%);
+  mix-blend-mode: soft-light;
+  transform: translateZ(30px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;

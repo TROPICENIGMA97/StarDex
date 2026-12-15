@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import Foto3D from "./Foto3D";
 
 export default function TarjetaEstrella({
   slug,
@@ -18,20 +19,16 @@ export default function TarjetaEstrella({
 }) {
   return (
     <Link href={`/estrella/${encodeURIComponent(slug)}`} className="group block rounded-2xl outline-none">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-tinta">
-        {foto ? (
-          <Image
-            src={foto}
-            alt=""
-            fill
-            sizes="(max-width: 640px) 50vw, 240px"
-            className="object-cover transition duration-500 group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
-          />
-        ) : (
-          <span className="grid size-full place-items-center text-6xl font-bold text-borde">{nombre.charAt(0)}</span>
-        )}
-        {color && <span className="absolute left-3 top-3 size-2.5 rounded-full" style={{ background: color, boxShadow: `0 0 12px ${color}` }} />}
-      </div>
+      <Foto3D className="aspect-[4/5] rounded-2xl bg-tinta" color={color}>
+        <div className="absolute inset-0 overflow-hidden rounded-2xl">
+          {foto ? (
+            <Image src={foto} alt="" fill sizes="(max-width: 640px) 50vw, 240px" className="object-cover" />
+          ) : (
+            <span className="grid size-full place-items-center text-6xl font-bold text-borde">{nombre.charAt(0)}</span>
+          )}
+          {color && <span className="absolute left-3 top-3 size-2.5 rounded-full" style={{ background: color, boxShadow: `0 0 12px ${color}` }} />}
+        </div>
+      </Foto3D>
       <p className="mt-3 font-semibold leading-tight group-hover:text-orquidea">{nombre}</p>
       {descripcion && <p className="mt-0.5 line-clamp-1 text-sm text-estelar first-letter:uppercase">{descripcion}</p>}
       {nota && <p className="mt-1 text-xs text-cometa">{nota}</p>}
