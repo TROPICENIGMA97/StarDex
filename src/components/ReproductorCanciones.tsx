@@ -20,7 +20,11 @@ export default function ReproductorCanciones({ canciones }: { canciones: Cancion
     };
     a.onended = () => setActual(null);
     audio.current = a;
-    return () => a.pause();
+    return () => {
+      a.pause();
+      a.removeAttribute("src");
+      a.load();
+    };
   }, []);
 
   function alternar(c: Cancion) {
@@ -35,6 +39,15 @@ export default function ReproductorCanciones({ canciones }: { canciones: Cancion
     setProgreso(0);
     setSegundos(0);
     a.play().then(() => setActual(c.id)).catch(() => setActual(null));
+  }
+
+  function teclaBarra(e: React.KeyboardEvent<HTMLDivElement>) {
+    const a = audio.current;
+    if (!a?.duration) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      a.currentTime = Math.min(a.duration, Math.max(0, a.currentTime + (e.key === "ArrowRight" ? 5 : -5)));
+    }
   }
 
   function saltar(e: React.MouseEvent<HTMLDivElement>) {
@@ -84,6 +97,8 @@ export default function ReproductorCanciones({ canciones }: { canciones: Cancion
                 <span>{mmss(segundos)}</span>
                 <div
                   onClick={saltar}
+                  onKeyDown={teclaBarra}
+                  tabIndex={0}
                   role="slider"
                   aria-label="Avance de la canción"
                   aria-valuemin={0}

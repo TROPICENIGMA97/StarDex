@@ -19,7 +19,11 @@ let cache: { crudo: string | null; lista: Seguido[] } = { crudo: null, lista: VA
 function leer(): Seguido[] {
   try {
     const crudo = localStorage.getItem(CLAVE);
-    if (crudo !== cache.crudo) cache = { crudo, lista: crudo ? (JSON.parse(crudo) as Seguido[]) : VACIO };
+    if (crudo !== cache.crudo) {
+      const datos: unknown = crudo ? JSON.parse(crudo) : null;
+      const lista = Array.isArray(datos) ? datos.filter((s): s is Seguido => typeof s?.slug === "string" && typeof s?.nombre === "string") : VACIO;
+      cache = { crudo, lista };
+    }
     return cache.lista;
   } catch {
     return VACIO;

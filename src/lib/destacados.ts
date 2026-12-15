@@ -14,5 +14,5 @@ export const DESTACADOS: Record<Exclude<Categoria, "otro">, string[]> = {
 export const AREAS = Object.keys(DESTACADOS) as (keyof typeof DESTACADOS)[];
 
 export function esArea(valor: string): valor is keyof typeof DESTACADOS {
-  return valor in DESTACADOS;
+  return Object.hasOwn(DESTACADOS, valor);
 }

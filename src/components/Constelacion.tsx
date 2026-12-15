@@ -59,7 +59,7 @@ export default function Constelacion({ puntos }: { puntos: Punto[] }) {
                     </span>
                   )}
                 </span>
-                <span className="pointer-events-none absolute top-full mt-2 whitespace-nowrap rounded-lg bg-marfil px-3 py-1 text-center text-sm font-semibold text-noche opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+                <span className={`pointer-events-none absolute top-full mt-2 whitespace-nowrap rounded-lg ${x > 70 ? "right-0" : x < 30 ? "left-0" : ""} bg-marfil px-3 py-1 text-center text-sm font-semibold text-noche opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100`}>
                   {p.nombre}
                   <span className="block text-xs font-medium" style={{ color: "#4b4f80" }}>
                     {CATEGORIAS[p.area].nombre}

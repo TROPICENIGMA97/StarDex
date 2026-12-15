@@ -1,15 +1,17 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSeguidos, type Seguido } from "@/lib/seguidos";
 
 export default function AccionesEstrella({ estrella }: { estrella: Seguido }) {
   const { sigue, alternar } = useSeguidos();
   const siguiendo = sigue(estrella.slug);
   const [aviso, setAviso] = useState<string | null>(null);
+  const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function avisar(texto: string) {
     setAviso(texto);
-    setTimeout(() => setAviso(null), 2200);
+    if (temporizador.current) clearTimeout(temporizador.current);
+    temporizador.current = setTimeout(() => setAviso(null), 2200);
   }
 
   async function compartir() {
@@ -53,7 +55,7 @@ export default function AccionesEstrella({ estrella }: { estrella: Seguido }) {
       </button>
       <p
         role="status"
-        className={`pointer-events-none absolute right-0 top-full mt-3 whitespace-nowrap rounded-xl bg-marfil px-4 py-2 text-sm font-medium text-noche shadow-lg transition-opacity ${
+        className={`pointer-events-none absolute left-0 top-full z-20 mt-3 w-max max-w-[80vw] rounded-xl bg-marfil px-4 py-2 text-sm font-medium text-noche shadow-lg transition-opacity ${
           aviso ? "opacity-100" : "opacity-0"
         }`}
       >

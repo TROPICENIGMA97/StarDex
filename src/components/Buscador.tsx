@@ -8,7 +8,8 @@ export default function Buscador({ grande = false }: { grande?: boolean }) {
   const router = useRouter();
   const id = useId();
   const [texto, setTexto] = useState(useSearchParams().get("q") ?? "");
-  const [sugerencias, setSugerencias] = useState<ResultadoBusqueda[]>([]);
+  // Las sugerencias guardan para qué texto se pidieron, así nunca se muestran las de una búsqueda anterior.
+  const [resultado, setResultado] = useState<{ q: string; lista: ResultadoBusqueda[] }>({ q: "", lista: [] });
   const [abierto, setAbierto] = useState(false);
   const [activo, setActivo] = useState(-1);
   const [cargando, setCargando] = useState(false);
@@ -23,7 +24,7 @@ export default function Buscador({ grande = false }: { grande?: boolean }) {
       try {
         const res = await fetch(`/api/sugerencias?q=${encodeURIComponent(q)}`, { signal: control.signal });
         const datos = res.ok ? await res.json() : [];
-        setSugerencias(Array.isArray(datos) ? datos : []);
+        setResultado({ q, lista: Array.isArray(datos) ? datos : [] });
         setActivo(-1);
       } catch {
         /* petición cancelada o sin conexión */
@@ -44,6 +45,10 @@ export default function Buscador({ grande = false }: { grande?: boolean }) {
     document.addEventListener("mousedown", cerrar);
     return () => document.removeEventListener("mousedown", cerrar);
   }, []);
+
+  const consulta = texto.trim();
+  const sugerencias = resultado.q === consulta ? resultado.lista : [];
+  const esperando = consulta.length >= 2 && resultado.q !== consulta;
 
   function ir(destino: string) {
     setAbierto(false);
@@ -68,7 +73,7 @@ export default function Buscador({ grande = false }: { grande?: boolean }) {
     }
   }
 
-  const mostrar = abierto && texto.trim().length >= 2;
+  const mostrar = abierto && consulta.length >= 2;
 
   return (
     <div ref={contenedor} className={`relative ${grande ? "w-full max-w-xl" : "w-full sm:max-w-sm"}`}>
@@ -89,6 +94,7 @@ export default function Buscador({ grande = false }: { grande?: boolean }) {
         value={texto}
         onChange={(e) => {
           setTexto(e.target.value);
+          setActivo(-1);
           setAbierto(true);
         }}
         onFocus={() => setAbierto(true)}
@@ -104,8 +110,8 @@ export default function Buscador({ grande = false }: { grande?: boolean }) {
           role="listbox"
           className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-borde bg-tinta shadow-2xl shadow-black/40"
         >
-          {cargando && sugerencias.length === 0 && <li className="px-4 py-3 text-sm text-estelar">Buscando…</li>}
-          {!cargando && sugerencias.length === 0 && (
+          {(cargando || esperando) && sugerencias.length === 0 && <li className="px-4 py-3 text-sm text-estelar">Buscando…</li>}
+          {!cargando && !esperando && sugerencias.length === 0 && (
             <li className="px-4 py-3 text-sm text-estelar">Sin coincidencias. Prueba con el nombre completo.</li>
           )}
           {sugerencias.map((s, i) => (

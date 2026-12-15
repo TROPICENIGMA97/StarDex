@@ -54,6 +54,11 @@ body {
 }
 
 @layer base {
+  /* Nada debe provocar scroll horizontal en celular */
+  html,
+  body {
+    overflow-x: clip;
+  }
   :focus-visible {
     outline: 2px solid var(--color-cometa);
     outline-offset: 3px;
