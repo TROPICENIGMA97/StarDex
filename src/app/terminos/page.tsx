@@ -60,6 +60,13 @@ const secciones: Seccion[] = [
         <p>Puedes usar StarDex para fines personales e informativos. No está permitido:</p>
         <ul>
           <li>Intentar vulnerar la seguridad del sitio, de sus cuentas o de su base de datos.</li>
+          <li>
+            Extraer de forma automatizada o masiva el contenido, los datos o la base de datos de StarDex (con robots, scripts o
+            “scrapers”), o saltarse los límites de uso que el sitio aplica.
+          </li>
+          <li>
+            Usar el nombre o el logotipo de StarDex, o crear un sitio que se haga pasar por StarDex o pueda confundirse con él.
+          </li>
           <li>Hacer consultas automatizadas masivas o cualquier uso que sature el servicio o el de sus proveedores.</li>
           <li>Usar el sitio para actividades ilícitas o para dañar, acosar o suplantar a otras personas.</li>
           <li>Copiar el contenido de terceros que aparece en StarDex en contra de sus licencias.</li>
@@ -113,8 +120,9 @@ const secciones: Seccion[] = [
     contenido: (
       <p>
         El diseño y el código de StarDex son obra de Ulises Camacho Pérez. El código fuente se publica bajo la{" "}
-        <Externo href="https://github.com/TROPICENIGMA97/StarDex/blob/main/LICENSE">licencia MIT</Externo>. El nombre y el logotipo de
-        StarDex no forman parte de esa licencia.
+        <Externo href="https://github.com/TROPICENIGMA97/StarDex/blob/main/LICENSE">licencia MIT</Externo>. Esa licencia cubre solo el
+        código de ese repositorio. El nombre, el logotipo y la recopilación de datos del sitio no forman parte de ella y quedan
+        reservados a su autor, con la protección de la Ley Federal del Derecho de Autor.
       </p>
     ),
   },

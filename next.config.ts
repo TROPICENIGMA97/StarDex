@@ -14,6 +14,8 @@ const SEGURIDAD = [
 const nextConfig: NextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
+  // Nunca publicar los mapas que permiten leer el código original desde el navegador
+  productionBrowserSourceMaps: false,
   async headers() {
     return [{ source: "/:path*", headers: SEGURIDAD }];
   },
